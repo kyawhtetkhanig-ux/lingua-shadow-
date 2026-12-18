@@ -2,69 +2,919 @@
 <html lang="my">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Lingua Shadow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0f1115;--panel:#171a21;--panel2:#202530;--line:#303744;--text:#edf0f5;--muted:#9aa3b2;--blue:#79adff;--bluebg:#1b2b46;--green:#55cb91;--red:#ff7777;--myfont:"Noto Sans Myanmar","Padauk",system-ui,sans-serif;--jafont:"Noto Sans JP",system-ui,sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;height:100%;background:var(--bg);color:var(--text)}body{font:15px/1.65 var(--myfont);display:flex;flex-direction:column;overflow:hidden}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.top{padding:10px 12px 8px;flex:none}.urlform{display:flex;gap:8px}.urlform input{min-width:0;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.btn{border:0;border-radius:10px;padding:9px 13px;background:var(--blue);color:#071321;font-weight:700}.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:500}.btn.small{font-size:13px;padding:6px 10px}.msg{padding:5px 2px;color:var(--red);font-size:13px}.stage{background:#000;flex:none}.player{position:relative;width:min(100%,720px);aspect-ratio:16/9;margin:auto;background:#000}.player iframe,.player #ytmount{position:absolute;inset:0;width:100%;height:100%;border:0}.note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:var(--panel);color:var(--muted);font-size:14px}.note.err{color:var(--red)}
-.now{flex:none;min-height:88px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.now .ja{font:500 19px/1.75 var(--jafont);overflow-wrap:break-word;word-break:normal}.now .my{margin-top:4px;font:400 17px/2 var(--myfont);color:var(--blue);overflow-wrap:break-word;word-break:normal}.hint{color:var(--muted);font-size:14px}
-.controls{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}.controls .btn{font-size:14px;padding:7px 9px}.grow{flex:1}.controls select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px}.on{background:var(--blue)!important;color:#071321!important}
-.tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 4px;color:var(--muted)}.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--blue)}main{flex:1;min-height:0;position:relative}.view{height:100%;min-height:0;display:flex;flex-direction:column}.toolbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}#list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 24px}.row{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-left:3px solid transparent}.row.active{background:var(--bluebg);border-left-color:var(--blue)}.row .time{width:46px;flex:none;color:var(--muted);font:12px/1.8 system-ui,sans-serif;padding-top:3px;font-variant-numeric:tabular-nums}.row.active .time{color:var(--blue)}.row .txt{flex:1;min-width:0}.lineja{font:400 17px/1.8 var(--jafont);overflow-wrap:break-word;word-break:normal}.linemy{margin-top:2px;font:400 16px/2 var(--myfont);color:#b0b8c6;overflow-wrap:break-word;word-break:normal}.row.active .linemy{color:#c7dcff}.empty{padding:24px 18px;text-align:center;color:var(--muted)}
-.import{overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 28px;gap:8px;align-content:start}.import label{font-weight:700;margin-top:8px}.sub{font-size:13px;color:var(--muted);line-height:1.8}.import textarea{width:100%;min-height:125px;max-height:34vh;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.9 var(--myfont);white-space:pre-wrap;overflow-wrap:break-word}.status{min-height:1.5em;font-size:13px}.status.ok{color:var(--green)}.status.err{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}.danger{color:var(--red)!important}
-@media(min-width:700px){body{max-width:900px;margin:auto;border-inline:1px solid var(--line)}.player{width:min(100%,720px)}}
+:root {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1e222b;
+  --line: #2a2f3a;
+  --text: #e9ecf1;
+  --muted: #8d95a5;
+  --accent: #6ea8ff;
+  --accent-soft: #1b2a45;
+  --good: #4cc38a;
+  --warn: #f0b429;
+  --bad: #ff6b6b;
+  --font: "Noto Sans JP", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 15px; line-height: 1.6;
+  display: grid; grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* top bar */
+.top { padding: 10px 12px 8px; }
+.top form { display: flex; gap: 8px; }
+.top input {
+  flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; outline: none;
+}
+.top input:focus { border-color: var(--accent); }
+.btn {
+  background: var(--accent); color: #07101f; border: 0; border-radius: 10px;
+  padding: 10px 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.msg { margin: 6px 2px 0; font-size: 13px; color: var(--bad); }
+
+/* player */
+.stage { background: #000; display: flex; justify-content: center; }
+#playerHost {
+  position: relative; background: #000; width: 100%;
+  max-width: calc(38vh * 16 / 9);
+  max-width: calc(38dvh * 16 / 9);
+}
+#playerHost::before { content: ""; display: block; padding-top: 56.25%; }
+#playerHost iframe, #playerHost #ytmount {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  width: 100%; height: 100%; border: 0;
+}
+#playerNote {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: 16px; color: var(--muted); background: var(--surface); font-size: 14px;
+  z-index: 2;
+}
+#playerNote.err { color: var(--bad); }
+
+/* current subtitle */
+.now { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 86px; }
+.now .ja { font-size: 19px; font-weight: 500; line-height: 1.5; }
+.now .my { margin-top: 2px; font-size: 16px; color: var(--accent); line-height: 1.75; }
+.now .hint { color: var(--muted); font-size: 14px; }
+
+.controls { display: flex; gap: 6px; padding: 8px 12px; align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
+.controls .btn { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
+.controls .grow { flex: 1; min-width: 4px; }
+.controls .on { background: var(--accent); color: #07101f; border-color: var(--accent); }
+.controls select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; }
+
+.tabs { display: flex; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs button {
+  flex: 1; background: none; border: 0; padding: 11px 0; color: var(--muted);
+  border-bottom: 2px solid transparent; font-weight: 500;
+}
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+main { min-height: 0; position: relative; }
+.view { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.toolbar .sp { flex: 1; }
+#list { flex: 1; overflow-y: auto; position: relative; padding: 6px 0 40vh; overscroll-behavior: contain; }
+
+.row { display: flex; gap: 10px; padding: 10px 14px; border-left: 3px solid transparent; cursor: pointer; }
+.row .t { flex: none; width: 46px; color: var(--muted); font-size: 12px; padding-top: 4px; font-variant-numeric: tabular-nums; }
+.row .txt { min-width: 0; }
+.row .ja { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+.row .my { color: var(--muted); font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+.row .my.none { opacity: .45; font-style: italic; }
+.row.active { background: var(--accent-soft); border-left-color: var(--accent); }
+.row.active .my { color: #bcd6ff; }
+.row.active .t { color: var(--accent); }
+
+.empty { padding: 28px 18px; color: var(--muted); text-align: center; }
+
+/* edit rows */
+.erow { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.erow.missing { border-left: 3px solid var(--warn); }
+.erow input, .erow textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; outline: none; resize: vertical;
+}
+.erow textarea { field-sizing: content; min-height: 2.4em; }
+.erow .stack { display: grid; gap: 6px; min-width: 0; }
+.erow .bad { border-color: var(--bad); }
+.erow .del { background: none; border: 1px solid var(--line); color: var(--bad); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+
+/* import */
+.import { overflow-y: auto; padding: 12px 14px 40px; display: grid; gap: 8px; align-content: start; }
+.import label { font-weight: 700; margin-top: 8px; }
+.import .sub { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.import textarea {
+  width: 100%; min-height: 150px; max-height: 38dvh; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; outline: none; resize: vertical; font-size: 14px; line-height: 1.6;
+}
+.import textarea:focus { border-color: var(--accent); }
+.status { font-size: 13px; min-height: 1.4em; }
+.status.ok { color: var(--good); }
+.status.warn { color: var(--warn); }
+.status.err { color: var(--bad); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.danger { color: var(--bad); }
 </style>
 </head>
 <body>
-<header class="top"><form class="urlform" id="urlForm" autocomplete="off"><input id="urlInput" type="url" inputmode="url" placeholder="YouTube link ကို paste လုပ်ပါ" aria-label="YouTube link"><button class="btn" type="submit">ဖွင့်မယ်</button></form><div id="urlMsg" class="msg" hidden></div></header>
-<div class="stage"><div class="player" id="playerHost"><div class="note" id="playerNote">YouTube link ထည့်ပြီး video ကို ဖွင့်ပါ။</div></div></div>
-<section class="now" id="now" aria-live="polite"><div class="hint">Video ဖွင့်ပြီး စာတန်းထည့်လိုက်ရင် လက်ရှိစာကြောင်း ဒီမှာပေါ်ပါမယ်။</div></section>
-<div class="controls"><button class="btn ghost" id="prev" type="button">‹ ရှေ့</button><button class="btn ghost" id="play" type="button">▶</button><button class="btn ghost" id="next" type="button">နောက် ›</button><span class="grow"></span><button class="btn ghost" id="repeat" type="button" aria-pressed="false">↻ ထပ်ပြော</button><select id="rate" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></div>
-<nav class="tabs" role="tablist"><button id="tabSub" role="tab" aria-selected="true" type="button">စာတန်း</button><button id="tabImp" role="tab" aria-selected="false" type="button">ထည့်သွင်းရန်</button></nav>
-<main><section class="view" id="viewSub"><div class="toolbar"><span id="counts">စာတန်း မရှိသေးပါ</span><span class="grow"></span><button class="btn ghost small" id="edit" type="button">ပြင်ဆင်မယ်</button></div><div id="list"><div class="empty">YouTube link ဖွင့်ပြီး “ထည့်သွင်းရန်” မှာ စာတန်းတွေ ထည့်ပါ။</div></div></section>
-<section class="view import" id="viewImp" hidden><label for="jpText">① Japanese စာတန်း</label><div class="sub">[0:03] စာသား ပုံစံ သို့မဟုတ် timestamp တစ်ကြောင်း၊ စာသားတစ်ကြောင်း ပုံစံ ထည့်နိုင်ပါတယ်။</div><textarea id="jpText" spellcheck="false" placeholder="[0:00] こんにちは。&#10;[0:03] 元気ですか。"></textarea><div class="actions"><button class="btn" id="applyJa" type="button">Japanese ထည့်မယ်</button></div><div class="status" id="stJa"></div><label for="myText">② မြန်မာဘာသာပြန်</label><div class="sub">Japanese စာကြောင်းအစီအစဉ်အတိုင်း တစ်ကြောင်းစီ ထည့်ပါ။ Timestamp ပါလည်းရပါတယ်။</div><textarea id="myText" spellcheck="false" placeholder="မင်္ဂလာပါ။&#10;နေကောင်းလား။"></textarea><div class="actions"><button class="btn" id="applyMy" type="button">မြန်မာဘာသာပြန် တွဲမယ်</button><button class="btn ghost danger" id="clear" type="button">ဒီ video ရဲ့ စာတန်းဖျက်မယ်</button></div><div class="status" id="stMy"></div></section></main>
+
+<header class="top">
+  <form id="urlForm" autocomplete="off">
+    <input id="urlInput" type="text" inputmode="url" placeholder="YouTube link ကို paste လုပ်ပါ" aria-label="YouTube link">
+    <button class="btn" type="submit">ဖွင့်မယ်</button>
+  </form>
+  <div id="urlMsg" class="msg" hidden></div>
+</header>
+
+<div class="stage">
+  <div id="playerHost">
+    <div id="playerNote">
+      <div id="playerNoteText">YouTube link ထည့်ပြီး video ကို ဖွင့်ပါ။</div>
+      <a id="playerFallbackLink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>YouTube မှာ ဖွင့်မယ်</a>
+    </div>
+  </div>
+</div>
+
+<section class="now" id="now" aria-live="polite">
+  <div class="hint">Video ဖွင့်ရင် လက်ရှိစာကြောင်း ဒီမှာပေါ်မယ်။</div>
+</section>
+
+<div class="controls">
+  <button class="btn ghost" id="btnPrev" type="button" title="ရှေ့စာကြောင်း">‹ ရှေ့</button>
+  <button class="btn ghost" id="btnPlay" type="button" title="ဖွင့်/ရပ်">▶</button>
+  <button class="btn ghost" id="btnNext" type="button" title="နောက်စာကြောင်း">နောက် ›</button>
+  <button class="btn ghost" id="btnMute" type="button" aria-pressed="false" title="အသံဖွင့်/ပိတ်">🔊</button>
+  <span class="grow"></span>
+  <button class="btn ghost" id="btnRepeat" type="button" aria-pressed="false">↻ ထပ်</button>
+  <select id="rate" aria-label="Playback speed">
+    <option value="0.5">0.5×</option>
+    <option value="0.75">0.75×</option>
+    <option value="1" selected>1×</option>
+    <option value="1.25">1.25×</option>
+  </select>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tabSub" aria-selected="true" data-view="sub">စာတန်း</button>
+  <button role="tab" id="tabImp" aria-selected="false" data-view="imp">ထည့်သွင်းရန်</button>
+</nav>
+
+<main>
+  <section class="view" id="viewSub">
+    <div class="toolbar">
+      <span id="counts"></span>
+      <span class="sp"></span>
+      <button class="btn ghost small" id="btnEdit" type="button">ပြင်ဆင်မယ်</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="view import" id="viewImp" hidden>
+    <label for="jpText">① Japanese Transcript</label>
+    <div class="sub">YouTube ကနေ copy ကူးထားတဲ့ စာသား။ [0:03] စာသား ဒါမှမဟုတ် 0:03 ပြီး နောက်စာကြောင်းမှာ စာသား ပုံစံ နှစ်မျိုးလုံးရတယ်။</div>
+    <textarea id="jpText" spellcheck="false" placeholder="[0:00] ちょっと今本当に困ってて、お金貸してくれない？&#10;[0:03] 仲のいい友達にも1円も貸さない。"></textarea>
+    <div class="actions"><button class="btn" id="btnApplyJa" type="button">Japanese ထည့်မယ် (အဟောင်းကို အစားထိုး)</button></div>
+    <div class="status" id="stJa"></div>
+
+    <label for="myText">② Myanmar ဘာသာပြန်</label>
+    <div class="sub">ChatGPT မှာ ပြန်ထားတဲ့ စာသား။ စာကြောင်းတစ်ကြောင်းစီ၊ ဒါမှမဟုတ် timestamp ပါတဲ့ပုံစံ။</div>
+    <textarea id="myText" spellcheck="false" placeholder="ကျွန်တော် အခု တကယ်ပဲ အခက်အခဲ ရှိနေတယ်၊ ပိုက်ဆံ ချေးပေးနိုင်မလား။"></textarea>
+    <div class="actions"><button class="btn" id="btnApplyMy" type="button">Myanmar ကို တွဲမယ်</button></div>
+    <div class="status" id="stMy"></div>
+
+    <div class="actions" style="margin-top:14px">
+      <button class="btn ghost danger" id="btnClear" type="button">ဒီ video ရဲ့ data အားလုံး ဖျက်မယ်</button>
+    </div>
+  </section>
+</main>
+
 <script>
-(()=>{
-'use strict';
-const $=s=>document.querySelector(s);
-const TS=/^\s*[\[\(（【]?\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?(?![\d:])\s*[\]\)）】]?\s*[-–—]?\s*(.*)$/;
-function sec(h,m,s,f){const hh=Number(h||0),mm=Number(m),ss=Number(s);if(mm>=60||ss>=60)return null;return hh*3600+mm*60+ss+(f?Number('0.'+f):0)}
-function fmt(t){t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;const p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`}
-function parse(raw){const rows=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const m=TS.exec(line);if(m){const t=sec(m[1],m[2],m[3],m[4]);if(t!==null)return{t,text:(m[5]||'').trim()}}return{t:null,text:line}});const timed=rows.some(x=>x.t!==null);if(!timed)return rows.map(x=>({t:null,text:x.text}));const out=[];let cur=null;for(const r of rows){if(r.t!==null){cur={t:r.t,text:r.text};out.push(cur)}else if(cur)cur.text+=(cur.text?' ':'')+r.text}return out.filter(x=>x.text)}
-function getId(value){const s=value.trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s);const host=u.hostname.toLowerCase().replace(/^(www|m|music)\./,'');let id=host==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:null;if(!id&&(host==='youtube.com'||host==='youtube-nocookie.com')){id=u.searchParams.get('v');if(!id){const p=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(p[0]))id=p[1]}}return id&&/^[\w-]{11}$/.test(id)?id:null}catch(e){return null}}
-let player=null,videoId=null,lines=[],active=-1,editMode=false,repeat=false,repeatIndex=-1;
-const storageKey=id=>'lingua-shadow-v1-'+id;
-const DB_NAME='LinguaShadowDB',DB_STORE='videos';
-function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window))return reject(Error('IndexedDB unavailable'));const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function dbPut(id,data){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(data,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
-async function dbGet(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),req=tx.objectStore(DB_STORE).get(id);req.onsuccess=()=>{const v=req.result;db.close();resolve(v||null)};req.onerror=()=>{db.close();reject(req.error)}})}
-function save(){if(!videoId)return;const snapshot=JSON.stringify(lines);try{localStorage.setItem(storageKey(videoId),snapshot)}catch(e){}dbPut(videoId,lines.map(x=>({...x}))).catch(()=>{})}
-function load(id){try{const a=JSON.parse(localStorage.getItem(storageKey(id))||'[]');return Array.isArray(a)?a.filter(x=>x&&Number.isFinite(x.t)&&typeof x.ja==='string').map(x=>({t:x.t,ja:x.ja,my:typeof x.my==='string'?x.my:''})):[]}catch(e){return[]}}
-async function restoreSaved(id){try{const saved=await dbGet(id);if(videoId!==id||!Array.isArray(saved)||!saved.length)return;const current=load(id);if(saved.length>=current.length){lines=saved.filter(x=>x&&Number.isFinite(x.t)&&typeof x.ja==='string').map(x=>({t:x.t,ja:x.ja,my:typeof x.my==='string'?x.my:''}));try{localStorage.setItem(storageKey(id),JSON.stringify(lines))}catch(e){}render()}}catch(e){}} 
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
-function tab(which){const imp=which==='imp';$('#viewSub').hidden=imp;$('#viewImp').hidden=!imp;$('#tabSub').setAttribute('aria-selected',String(!imp));$('#tabImp').setAttribute('aria-selected',String(imp))}
-$('#tabSub').onclick=()=>tab('sub');$('#tabImp').onclick=()=>tab('imp');
-function render(){const count=lines.filter(x=>x.my).length;$('#counts').textContent=`${lines.length} စာကြောင်း · ဘာသာပြန် ${count} ကြောင်း`;const list=$('#list');list.replaceChildren();if(!lines.length){const e=document.createElement('div');e.className='empty';e.textContent='စာတန်း မရှိသေးပါ။ “ထည့်သွင်းရန်” ကိုနှိပ်ပြီး စာသားထည့်ပါ။';list.append(e);return}lines.forEach((l,i)=>{const row=document.createElement('div');row.className='row'+(i===active?' active':'');const tm=document.createElement('div');tm.className='time';tm.textContent=fmt(l.t);const txt=document.createElement('div');txt.className='txt';if(editMode){const ja=document.createElement('textarea');ja.value=l.ja;ja.rows=2;ja.placeholder='Japanese';const my=document.createElement('textarea');my.value=l.my;my.rows=2;my.placeholder='မြန်မာဘာသာပြန်';ja.oninput=()=>{l.ja=ja.value;save()};my.oninput=()=>{l.my=my.value;save()};txt.append(ja,my);const del=document.createElement('button');del.className='btn ghost small';del.type='button';del.textContent='ဖျက်';del.onclick=()=>{lines.splice(i,1);save();render()};row.append(tm,txt,del)}else{const ja=document.createElement('div');ja.className='lineja';ja.textContent=l.ja;const my=document.createElement('div');my.className='linemy';my.textContent=l.my||'ဘာသာပြန် မထည့်ရသေးပါ';txt.append(ja,my);row.append(tm,txt);row.onclick=()=>{if(player){player.seekTo(l.t,true);player.playVideo()}}}list.append(row)})}
-$('#edit').onclick=()=>{editMode=!editMode;$('#edit').textContent=editMode?'ပြီးပြီ':'ပြင်ဆင်မယ်';render()};
-function activeAt(t){let n=-1;for(let i=0;i<lines.length;i++){if(lines[i].t<=t+.05)n=i;else break}return n}
-function update(){if(!player||typeof player.getCurrentTime!=='function')return;let t;try{t=player.getCurrentTime()}catch(e){return}const i=activeAt(t);if(repeat&&repeatIndex>=0&&i!==repeatIndex&&t>lines[repeatIndex].t){player.seekTo(lines[repeatIndex].t,true);return}if(i!==active){active=i;render();const now=$('#now');now.replaceChildren();if(i<0){const h=document.createElement('div');h.className='hint';h.textContent='စာတန်း စတင်မည့်အချိန်ကို စောင့်နေပါတယ်။';now.append(h)}else{const a=document.createElement('div');a.className='ja';a.textContent=lines[i].ja;const b=document.createElement('div');b.className='my';b.textContent=lines[i].my;now.append(a,b)}}}
-let readyResolve,readyReject;const ready=new Promise((res,rej)=>{readyResolve=res;readyReject=rej});window.onYouTubeIframeAPIReady=()=>readyResolve();
-function loadVideo(id){videoId=id;lines=load(id);restoreSaved(id);active=-1;repeat=false;repeatIndex=-1;$('#repeat').classList.remove('on');render();$('#urlMsg').hidden=true;$('#playerNote').hidden=false;$('#playerNote').className='note';$('#playerNote').textContent='YouTube video ကို ဖွင့်နေပါတယ်…';if(player){try{player.destroy()}catch(e){}player=null}const host=$('#playerHost');host.querySelectorAll('iframe,#ytmount').forEach(n=>n.remove());const mount=document.createElement('div');mount.id='ytmount';host.append(mount);let done=false;const timeout=setTimeout(()=>{if(!done){done=true;$('#playerNote').textContent='YouTube player မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်စမ်းပါ။';$('#playerNote').classList.add('err')}},15000);ready.then(()=>{if(done)return;clearTimeout(timeout);player=new YT.Player('ytmount',{videoId:id,playerVars:{playsinline:1,rel:0,enablejsapi:1},events:{onReady:()=>{done=true;$('#playerNote').hidden=true;try{player.setPlaybackRate(Number($('#rate').value))}catch(e){}},onError:e=>{done=true;$('#playerNote').hidden=false;$('#playerNote').className='note err';$('#playerNote').textContent=({2:'Video link မမှန်ပါ။',100:'Video မရှိတော့ပါ သို့မဟုတ် Private ဖြစ်နေပါတယ်။',101:'ဒီ video ကို Embed လုပ်ခွင့်မပြုထားပါ။',150:'ဒီ video ကို Embed လုပ်ခွင့်မပြုထားပါ.'})[e.data]||`YouTube player error (${e.data})`}}})}).catch(()=>{clearTimeout(timeout);done=true;$('#playerNote').hidden=false;$('#playerNote').className='note err';$('#playerNote').textContent='YouTube Player ချိတ်ဆက်မရပါ။ အင်တာနက်ကို စစ်ပါ။'})}
-$('#urlForm').onsubmit=e=>{e.preventDefault();const id=getId($('#urlInput').value);if(!id){$('#urlMsg').textContent='YouTube link မှန်မှန်ထည့်ပေးပါ။';$('#urlMsg').hidden=false;return}loadVideo(id);tab('sub')};
-$('#applyJa').onclick=()=>{if(!videoId){$('#stJa').textContent='အရင်ဆုံး YouTube video link ဖွင့်ပါ။';$('#stJa').className='status err';return}const a=parse($('#jpText').value);if(!a.length){$('#stJa').textContent='Japanese စာသား မတွေ့ပါ။';$('#stJa').className='status err';return}lines=a.some(x=>x.t===null)?a.map((x,i)=>({t:i*4,ja:x.text,my:''})):a.map(x=>({t:x.t,ja:x.text,my:''})).sort((x,y)=>x.t-y.t);active=-1;save();render();$('#stJa').textContent=`${lines.length} ကြောင်း ထည့်ပြီးပါပြီ။`;$('#stJa').className='status ok';tab('sub')};
-$('#applyMy').onclick=()=>{if(!lines.length){$('#stMy').textContent='အရင်ဆုံး Japanese စာတန်း ထည့်ပါ။';$('#stMy').className='status err';return}const a=parse($('#myText').value);if(!a.length){$('#stMy').textContent='မြန်မာစာ မတွေ့ပါ။';$('#stMy').className='status err';return}const timed=a.every(x=>x.t!==null);let matched=0;if(timed){const buckets=new Map();a.forEach(x=>{const k=Math.round(x.t);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(x.text)});lines.forEach(l=>{const b=buckets.get(Math.round(l.t));if(b&&b.length){l.my=b.shift();matched++}})}if(!timed||matched===0)a.forEach((x,i)=>{if(lines[i])lines[i].my=x.text});save();render();$('#stMy').textContent=`မြန်မာဘာသာပြန် ${lines.filter(x=>x.my).length} ကြောင်း တွဲပြီးပါပြီ။`;$('#stMy').className='status ok';tab('sub')};
-$('#clear').onclick=()=>{if(!videoId){$('#stMy').textContent='Video မဖွင့်ရသေးပါ။';return}if(confirm('ဒီ video ရဲ့ စာတန်းအားလုံး ဖျက်မှာ သေချာပါသလား။')){try{localStorage.removeItem(storageKey(videoId))}catch(e){}lines=[];active=-1;render();$('#now').innerHTML='<div class="hint">စာတန်းဖျက်ပြီးပါပြီ။</div>'}};
-$('#play').onclick=()=>{if(!player)return;const s=player.getPlayerState();if(s===1)player.pauseVideo();else player.playVideo()};$('#prev').onclick=()=>{if(!player||!lines.length)return;let i=activeAt(player.getCurrentTime())-1;if(i<0)i=0;player.seekTo(lines[i].t,true);player.playVideo()};$('#next').onclick=()=>{if(!player||!lines.length)return;let i=activeAt(player.getCurrentTime())+1;if(i>=lines.length)i=lines.length-1;player.seekTo(lines[i].t,true);player.playVideo()};$('#repeat').onclick=()=>{repeat=!repeat;repeatIndex=repeat?activeAt(player?player.getCurrentTime():0):-1;$('#repeat').setAttribute('aria-pressed',String(repeat));$('#repeat').classList.toggle('on',repeat)};$('#rate').onchange=()=>{if(player)player.setPlaybackRate(Number($('#rate').value))};
-const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.async=true;api.onerror=()=>readyReject(new Error('YouTube API load failed'));document.head.append(api);setInterval(update,250);render();
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+/*CORE_START*/
+// ---------- Core logic (no DOM; tested in Node) ----------
+const TS_RE = /^\s*[\[\(（【]?\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?(?![\d:])\s*[\]\)）】]?\s*[-–—]?\s*(.*)$/;
+
+function tsToSeconds(h, m, s, frac) {
+  const hh = h ? parseInt(h, 10) : 0;
+  const mm = parseInt(m, 10);
+  const ss = parseInt(s, 10);
+  if (ss >= 60) return null;
+  const f = frac ? parseFloat('0.' + frac) : 0;
+  return hh * 3600 + mm * 60 + ss + f;
+}
+
+function parseClock(str) {
+  const s = String(str == null ? '' : str).trim();
+  let m = /^(?:(\d+):)?(\d+):(\d{2})(?:[.,](\d+))?$/.exec(s);
+  if (m) return tsToSeconds(m[1], m[2], m[3], m[4]);
+  if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  return null;
+}
+
+function fmtTime(t) {
+  t = Math.max(0, Math.floor(t + 1e-6));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const s = t % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+}
+
+function extractVideoId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  const ID = /^[A-Za-z0-9_-]{11}$/;
+  if (ID.test(s)) return s;
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') {
+    id = u.pathname.split('/').filter(Boolean)[0];
+  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (u.searchParams.get('v')) id = u.searchParams.get('v');
+    else if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) id = parts[1];
+  }
+  return id && ID.test(id) ? id : null;
+}
+
+const CJK_END = /[\u3000-\u9fff\uff00-\uffef]$/;
+
+function parseEntries(raw) {
+  const rows = String(raw == null ? '' : raw).replace(/\r/g, '').split('\n')
+    .map(l => l.trim()).filter(Boolean)
+    .map(l => {
+      const m = TS_RE.exec(l);
+      if (m) {
+        const ts = tsToSeconds(m[1], m[2], m[3], m[4]);
+        if (ts !== null) return { ts, text: (m[5] || '').trim() };
+      }
+      return { ts: null, text: l };
+    });
+  const hasTimestamps = rows.some(r => r.ts !== null);
+  if (!hasTimestamps) {
+    return { entries: rows.map(r => ({ t: null, text: r.text })), hasTimestamps: false, ignored: 0 };
+  }
+  const entries = [];
+  let cur = null, ignored = 0;
+  for (const r of rows) {
+    if (r.ts !== null) { cur = { t: r.ts, text: r.text }; entries.push(cur); }
+    else if (cur) {
+      const glue = cur.text && !CJK_END.test(cur.text) ? ' ' : '';
+      cur.text = cur.text ? cur.text + glue + r.text : r.text;
+    } else ignored++;
+  }
+  return { entries: entries.filter(e => e.text), hasTimestamps: true, ignored };
+}
+
+function buildLines(entries) {
+  return entries
+    .map(e => ({ t: e.t, ja: e.text, my: '' }))
+    .sort((a, b) => a.t - b.t);
+}
+
+function pairTranslation(lines, raw) {
+  const r = parseEntries(raw);
+  const n = r.entries.length;
+  const out = lines.map(l => ({ t: l.t, ja: l.ja, my: '' }));
+  let mode = 'order', hit = 0;
+  if (r.hasTimestamps && n > 0 && r.entries.every(e => e.t !== null)) {
+    const buckets = new Map();
+    for (const e of r.entries) {
+      const k = Math.round(e.t);
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(e.text);
+    }
+    const tmp = out.map(l => {
+      const b = buckets.get(Math.round(l.t));
+      if (b && b.length) { hit++; return b.shift(); }
+      return '';
+    });
+    if (hit === n || (out.length && hit / out.length >= 0.8)) {
+      mode = 'time';
+      tmp.forEach((txt, i) => { out[i].my = txt; });
+    } else hit = 0;
+  }
+  if (mode === 'order') {
+    r.entries.forEach((e, i) => { if (i < out.length) out[i].my = e.text; });
+  }
+  const mismatch = mode === 'order' ? n !== out.length : (hit !== out.length || hit !== n);
+  return { lines: out, mode, jaCount: out.length, myCount: n, mismatch };
+}
+
+function findActive(lines, time) {
+  let lo = 0, hi = lines.length - 1, ans = -1;
+  const x = time + 0.05;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (lines[mid].t <= x) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function lineEnd(lines, i) {
+  for (let j = i + 1; j < lines.length; j++) if (lines[j].t > lines[i].t) return lines[j].t;
+  return lines[i].t + 6;
+}
+
+function linesToJaText(lines) {
+  return lines.map(l => '[' + fmtTime(l.t) + '] ' + l.ja).join('\n');
+}
+function linesToMyText(lines) {
+  return lines.filter(l => l.my).map(l => '[' + fmtTime(l.t) + '] ' + l.my).join('\n');
+}
+
+function makeStore(getStorage) {
+  const mem = {};
+  const P = 'lingua:v1:';
+  function st() { try { return getStorage(); } catch (e) { return null; } }
+  function get(k) {
+    try { const s = st(); if (s) { const v = s.getItem(k); if (v !== null) return v; } } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+  }
+  function set(k, v) {
+    mem[k] = v;
+    try { const s = st(); if (s) s.setItem(k, v); } catch (e) {}
+  }
+  function del(k) {
+    delete mem[k];
+    try { const s = st(); if (s) s.removeItem(k); } catch (e) {}
+  }
+  return {
+    load(id) {
+      const raw = get(P + 'video:' + id);
+      if (!raw) return [];
+      try {
+        const d = JSON.parse(raw);
+        return Array.isArray(d.lines) ? d.lines.filter(l => l && typeof l.t === 'number') : [];
+      } catch (e) { return []; }
+    },
+    save(id, lines) { set(P + 'video:' + id, JSON.stringify({ lines, updated: Date.now() })); },
+    remove(id) { del(P + 'video:' + id); },
+    getLast() { return get(P + 'last'); },
+    setLast(id) { set(P + 'last', id); }
+  };
+}
+/*CORE_END*/
+</script>
+
+<script>
+// ---------- App ----------
+(function () {
+  const $ = s => document.querySelector(s);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  const store = makeStore(() => window.localStorage);
+  const state = {
+    videoId: null, lines: [], active: -1,
+    repeat: false, repeatIdx: -1, editMode: false,
+    userScrollAt: 0, lastRepeatSeek: 0, rate: 1, muted: false
+  };
+  let rowEls = [];
+
+  // ---------- Player (official YouTube embed with referrer + audio fix) ----------
+  const Player = (function () {
+    const host = $('#playerHost');
+    const note = $('#playerNote');
+    const noteText = $('#playerNoteText');
+    const fallbackLink = $('#playerFallbackLink');
+    let mode = null;          // 'api' | 'msg'
+    let yt = null, iframe = null;
+    let lastTime = 0, lastStamp = 0, pState = -1, gotMsg = false, handshake = null;
+    let booting = null;
+
+    function validOrigin() {
+      if (!/^https?:$/.test(location.protocol)) return null;
+      if (!location.origin || location.origin === 'null') return null;
+      return location.origin;
+    }
+
+    function embedUrl(id) {
+      let src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) +
+        '?enablejsapi=1&playsinline=1&controls=1&fs=1&rel=0&mute=0';
+      const o = validOrigin();
+      if (o) src += '&origin=' + encodeURIComponent(o);
+      return src;
+    }
+
+    function showNote(text, isErr, videoId) {
+      noteText.textContent = text;
+      note.className = isErr ? 'err' : '';
+      if (isErr && videoId) {
+        fallbackLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId);
+        fallbackLink.hidden = false;
+      } else {
+        fallbackLink.hidden = true;
+      }
+      note.hidden = false;
+    }
+    function hideNote() { note.hidden = true; fallbackLink.hidden = true; }
+
+    function onError(code) {
+      const map = {
+        2: 'Video ID မမှန်ပါ။',
+        5: 'Player အမှားဖြစ်သွားသည်။ ပြန်စမ်းပါ။',
+        100: 'Video မတွေ့ပါ (ဖျက်ထားသည် သို့မဟုတ် private ဖြစ်နိုင်သည်)။',
+        101: 'ဒီ video ကို ပိုင်ရှင်က embed လုပ်ခွင့် မပေးထားပါ။',
+        150: 'ဒီ video ကို ပိုင်ရှင်က embed လုပ်ခွင့် မပေးထားပါ။',
+        153: 'Player ဖွင့်လို့မရပါ။ HTML ဖိုင်ကို file:// အစား https:// သို့မဟုတ် localhost ကနေ ဖွင့်ပါ။'
+      };
+      showNote(map[code] || ('Player အမှား (code ' + code + ')'), true, state.videoId);
+    }
+
+    function loadApi() {
+      return new Promise((resolve, reject) => {
+        if (window.YT && window.YT.Player) return resolve();
+        const timer = setTimeout(() => reject(new Error('timeout')), 6000);
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          try { prev && prev(); } catch (e) {}
+          clearTimeout(timer); resolve();
+        };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.onerror = () => { clearTimeout(timer); reject(new Error('load')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function cmd(func, args) {
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
+    }
+
+    function clearFrames() {
+      clearInterval(handshake);
+      yt = null;
+      host.querySelectorAll('#ytmount, iframe').forEach(n => n.remove());
+      iframe = null;
+    }
+
+    function buildIframe(id) {
+      const f = document.createElement('iframe');
+      f.id = 'ytplayer';
+      // MUST be set before src so YouTube receives Referer and avoids Error 153
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
+      f.allowFullscreen = true;
+      f.title = 'YouTube video';
+      f.src = embedUrl(id);
+      return f;
+    }
+
+    function ensureAudio() {
+      if (state.muted) return;
+      if (mode === 'api' && yt) {
+        try {
+          if (yt.isMuted && yt.isMuted()) yt.unMute();
+          if (yt.setVolume) yt.setVolume(100);
+        } catch (e) {}
+      } else if (mode === 'msg') {
+        cmd('unMute', []);
+        cmd('setVolume', [100]);
+      }
+    }
+
+    function createApi(id) {
+      clearFrames();
+      iframe = buildIframe(id);
+      host.appendChild(iframe);
+      iframe.addEventListener('load', () => { hideNote(); }, { once: true });
+      try {
+        yt = new YT.Player(iframe, {
+          events: {
+            onReady: e => {
+              hideNote();
+              try { e.target.setPlaybackRate(state.rate); } catch (err) {}
+              if (state.muted) {
+                try { e.target.mute(); } catch (err) {}
+              } else {
+                try { e.target.unMute(); e.target.setVolume(100); } catch (err) {}
+              }
+            },
+            onStateChange: e => {
+              pState = e.data;
+              if (e.data === 1) ensureAudio();
+            },
+            onError: e => onError(e.data)
+          }
+        });
+      } catch (e) {
+        mode = 'msg';
+        createMsg(id);
+      }
+    }
+
+    function createMsg(id) {
+      clearFrames();
+      iframe = buildIframe(id);
+      gotMsg = false; lastTime = 0; pState = -1;
+      iframe.addEventListener('load', () => {
+        hideNote();
+        let tries = 0;
+        clearInterval(handshake);
+        handshake = setInterval(() => {
+          if (gotMsg || ++tries > 40) return clearInterval(handshake);
+          try { iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+        }, 250);
+        setTimeout(() => {
+          try { cmd('setPlaybackRate', [state.rate]); } catch (e) {}
+          ensureAudio();
+        }, 1200);
+      });
+      host.appendChild(iframe);
+    }
+
+    window.addEventListener('message', e => {
+      if (!iframe || e.source !== iframe.contentWindow) return;
+      let d = e.data;
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+      if (!d || typeof d !== 'object') return;
+      gotMsg = true;
+      if (d.event === 'infoDelivery' && d.info) {
+        if (typeof d.info.currentTime === 'number') { lastTime = d.info.currentTime; lastStamp = performance.now(); }
+        if (typeof d.info.playerState === 'number') pState = d.info.playerState;
+        if (typeof d.info.muted === 'boolean') {
+          state.muted = d.info.muted;
+          updateMuteBtn();
+        }
+      } else if (d.event === 'onStateChange' && typeof d.info === 'number') {
+        pState = d.info;
+        if (pState === 1) ensureAudio();
+      } else if (d.event === 'onError') {
+        onError(d.info);
+      }
+    });
+
+    async function load(id) {
+      if (location.protocol === 'file:') {
+        showNote('ဒီဖိုင်ကို file:// ကနေ ဖွင့်ထားလို့ YouTube embed ပိတ်ခံရနိုင်ပါတယ်။ https:// သို့မဟုတ် localhost ကနေ ဖွင့်ပါ။', true, id);
+        return;
+      }
+      showNote('Video ဖွင့်နေသည်…', false);
+      if (mode === 'api' && yt && yt.loadVideoById) {
+        try {
+          yt.loadVideoById(id);
+          hideNote();
+          ensureAudio();
+          return;
+        } catch (e) { /* fall through */ }
+      }
+      if (mode === 'msg') { createMsg(id); return; }
+      if (!booting) {
+        booting = loadApi().then(() => { mode = 'api'; }).catch(() => { mode = 'msg'; });
+      }
+      await booting;
+      if (state.videoId !== id) return;
+      if (mode === 'api') createApi(id); else createMsg(id);
+    }
+
+    return {
+      load,
+      ensureAudio,
+      getTime() {
+        if (mode === 'api' && yt && yt.getCurrentTime) { try { return yt.getCurrentTime() || 0; } catch (e) { return 0; } }
+        if (mode === 'msg') {
+          if (pState === 1) return lastTime + ((performance.now() - lastStamp) / 1000) * state.rate;
+          return lastTime;
+        }
+        return 0;
+      },
+      isPlaying() {
+        if (mode === 'api' && yt && yt.getPlayerState) { try { return yt.getPlayerState() === 1; } catch (e) { return false; } }
+        return pState === 1;
+      },
+      seek(t) {
+        if (mode === 'api' && yt && yt.seekTo) { try { yt.seekTo(t, true); } catch (e) {} }
+        else if (mode === 'msg') { cmd('seekTo', [t, true]); lastTime = t; lastStamp = performance.now(); }
+      },
+      play() {
+        ensureAudio();
+        if (mode === 'api' && yt && yt.playVideo) { try { yt.playVideo(); } catch (e) {} }
+        else if (mode === 'msg') { cmd('playVideo'); pState = 1; lastStamp = performance.now(); }
+      },
+      pause() {
+        if (mode === 'api' && yt && yt.pauseVideo) { try { yt.pauseVideo(); } catch (e) {} }
+        else if (mode === 'msg') { cmd('pauseVideo'); pState = 2; }
+      },
+      setMuted(m) {
+        state.muted = m;
+        if (mode === 'api' && yt) {
+          try { if (m) yt.mute(); else { yt.unMute(); yt.setVolume(100); } } catch (e) {}
+        } else if (mode === 'msg') {
+          if (m) cmd('mute', []); else { cmd('unMute', []); cmd('setVolume', [100]); }
+        }
+      },
+      setRate(r) {
+        if (mode === 'api' && yt && yt.setPlaybackRate) { try { yt.setPlaybackRate(r); } catch (e) {} }
+        else if (mode === 'msg') cmd('setPlaybackRate', [r]);
+      }
+    };
+  })();
+
+  function updateMuteBtn() {
+    const b = $('#btnMute');
+    b.textContent = state.muted ? '🔇' : '🔊';
+    b.classList.toggle('on', state.muted);
+    b.setAttribute('aria-pressed', String(state.muted));
+  }
+
+  // ---------- Persistence ----------
+  let saveTimer = null;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { if (state.videoId) store.save(state.videoId, state.lines); }, 250);
+  }
+  function persistNow() { clearTimeout(saveTimer); if (state.videoId) store.save(state.videoId, state.lines); }
+
+  // ---------- Rendering ----------
+  function renderNow() {
+    const box = $('#now');
+    box.textContent = '';
+    if (!state.videoId) { box.appendChild(el('div', 'hint', 'Video ဖွင့်ရင် လက်ရှိစာကြောင်း ဒီမှာပေါ်မယ်။')); return; }
+    if (!state.lines.length) { box.appendChild(el('div', 'hint', 'Transcript မရှိသေးပါ။ "ထည့်သွင်းရန်" မှာ paste လုပ်ပါ။')); return; }
+    const l = state.lines[state.active];
+    if (!l) { box.appendChild(el('div', 'hint', 'Play နှိပ်ပါ၊ ဒါမှမဟုတ် စာကြောင်းတစ်ကြောင်းကို နှိပ်ပါ။')); return; }
+    box.appendChild(el('div', 'ja', l.ja));
+    if (l.my) box.appendChild(el('div', 'my', l.my));
+  }
+
+  function renderCounts() {
+    const n = state.lines.length;
+    const m = state.lines.filter(l => l.my).length;
+    $('#counts').textContent = n ? ('Japanese ' + n + ' ကြောင်း · Myanmar ' + m + ' ကြောင်း') : '';
+  }
+
+  function renderList() {
+    const box = $('#list');
+    box.textContent = '';
+    rowEls = [];
+    renderCounts();
+    $('#btnEdit').textContent = state.editMode ? 'ပြီးပြီ' : 'ပြင်ဆင်မယ်';
+    if (state.editMode) { renderEdit(box); return; }
+    if (!state.lines.length) {
+      box.appendChild(el('div', 'empty', state.videoId
+        ? 'Transcript မရှိသေးပါ။ "ထည့်သွင်းရန်" မှာ Japanese transcript ကို paste လုပ်ပါ။'
+        : 'YouTube link ထည့်ပြီး video ကို အရင်ဖွင့်ပါ။'));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    state.lines.forEach((l, i) => {
+      const row = el('div', 'row');
+      row.dataset.i = i;
+      row.appendChild(el('div', 't', fmtTime(l.t)));
+      const txt = el('div', 'txt');
+      txt.appendChild(el('div', 'ja', l.ja));
+      txt.appendChild(el('div', l.my ? 'my' : 'my none', l.my || '(ဘာသာပြန် မရှိ)'));
+      row.appendChild(txt);
+      frag.appendChild(row);
+      rowEls.push(row);
+    });
+    box.appendChild(frag);
+    if (state.active >= 0 && rowEls[state.active]) rowEls[state.active].classList.add('active');
+  }
+
+  function renderEdit(box) {
+    state.lines.forEach((l, i) => {
+      const r = el('div', l.my ? 'erow' : 'erow missing');
+      const t = el('input'); t.value = fmtTime(l.t); t.inputMode = 'numeric'; t.setAttribute('aria-label', 'အချိန်');
+      t.addEventListener('change', () => {
+        const v = parseClock(t.value);
+        if (v === null) { t.classList.add('bad'); return; }
+        t.classList.remove('bad'); state.lines[i].t = v; t.value = fmtTime(v); persist();
+      });
+      const stack = el('div', 'stack');
+      const ja = el('textarea'); ja.value = l.ja; ja.setAttribute('aria-label', 'Japanese');
+      ja.addEventListener('input', () => { state.lines[i].ja = ja.value; persist(); });
+      const my = el('textarea'); my.value = l.my; my.placeholder = 'Myanmar'; my.setAttribute('aria-label', 'Myanmar');
+      my.addEventListener('input', () => { state.lines[i].my = my.value; r.classList.toggle('missing', !my.value); persist(); });
+      stack.append(ja, my);
+      const del = el('button', 'del', 'ဖျက်'); del.type = 'button';
+      del.addEventListener('click', () => { state.lines.splice(i, 1); persistNow(); renderList(); });
+      r.append(t, stack, del);
+      box.appendChild(r);
+    });
+    const add = el('div', 'empty');
+    const b = el('button', 'btn ghost small', '+ စာကြောင်း ထည့်မယ်'); b.type = 'button';
+    b.addEventListener('click', () => {
+      const last = state.lines.length ? state.lines[state.lines.length - 1].t : 0;
+      state.lines.push({ t: last + 3, ja: '', my: '' });
+      persistNow(); renderList();
+      const tas = $('#list').querySelectorAll('.erow:last-of-type textarea');
+      if (tas[0]) { tas[0].focus(); tas[0].scrollIntoView({ block: 'center' }); }
+    });
+    add.appendChild(b);
+    box.appendChild(add);
+  }
+
+  function setActive(idx) {
+    if (idx === state.active) return;
+    if (rowEls[state.active]) rowEls[state.active].classList.remove('active');
+    state.active = idx;
+    if (rowEls[idx]) rowEls[idx].classList.add('active');
+    renderNow();
+    scrollToActive(false);
+  }
+
+  function scrollToActive(force) {
+    if (state.editMode) return;
+    if (!force && Date.now() - state.userScrollAt < 2500) return;
+    const row = rowEls[state.active], box = $('#list');
+    if (!row || $('#viewSub').hidden) return;
+    const top = row.offsetTop - box.clientHeight / 2 + row.offsetHeight / 2;
+    box.scrollTo({ top: Math.max(0, top), behavior: force ? 'auto' : 'smooth' });
+  }
+
+  ['wheel', 'touchmove'].forEach(ev => $('#list').addEventListener(ev, () => { state.userScrollAt = Date.now(); }, { passive: true }));
+
+  // ---------- Sync loop ----------
+  function tick() {
+    if (!state.videoId || !state.lines.length) return;
+    const t = Player.getTime();
+    setActive(findActive(state.lines, t));
+    if (state.repeat && state.repeatIdx >= 0 && state.lines[state.repeatIdx] && Player.isPlaying()) {
+      const end = lineEnd(state.lines, state.repeatIdx);
+      const now = Date.now();
+      if (t >= end - 0.12 && now - state.lastRepeatSeek > 700) {
+        state.lastRepeatSeek = now;
+        Player.seek(state.lines[state.repeatIdx].t);
+      }
+    }
+  }
+  setInterval(tick, 120);
+  setInterval(() => { $('#btnPlay').textContent = Player.isPlaying() ? '❚❚' : '▶'; }, 400);
+
+  function jumpTo(i) {
+    const l = state.lines[i];
+    if (!l) return;
+    Player.seek(l.t);
+    Player.play();
+    if (state.repeat) state.repeatIdx = i;
+    state.lastRepeatSeek = Date.now();
+    setActive(i);
+    scrollToActive(true);
+  }
+
+  $('#list').addEventListener('click', e => {
+    if (state.editMode) return;
+    const row = e.target.closest('.row');
+    if (row) jumpTo(parseInt(row.dataset.i, 10));
+  });
+
+  // ---------- Controls ----------
+  function baseIdx() { return state.repeat && state.repeatIdx >= 0 ? state.repeatIdx : state.active; }
+  $('#btnPrev').addEventListener('click', () => { if (state.lines.length) jumpTo(Math.max(0, baseIdx() - 1)); });
+  $('#btnNext').addEventListener('click', () => { if (state.lines.length) jumpTo(Math.min(state.lines.length - 1, baseIdx() + 1)); });
+  $('#btnPlay').addEventListener('click', () => { Player.isPlaying() ? Player.pause() : Player.play(); });
+  $('#btnMute').addEventListener('click', () => {
+    Player.setMuted(!state.muted);
+    updateMuteBtn();
+  });
+  $('#btnRepeat').addEventListener('click', () => {
+    state.repeat = !state.repeat;
+    state.repeatIdx = state.repeat ? Math.max(0, state.active) : -1;
+    $('#btnRepeat').classList.toggle('on', state.repeat);
+    $('#btnRepeat').setAttribute('aria-pressed', String(state.repeat));
+  });
+  $('#rate').addEventListener('change', e => { state.rate = parseFloat(e.target.value); Player.setRate(state.rate); });
+
+  // ---------- Tabs ----------
+  function showView(v) {
+    const sub = v === 'sub';
+    $('#viewSub').hidden = !sub; $('#viewImp').hidden = sub;
+    $('#tabSub').setAttribute('aria-selected', String(sub));
+    $('#tabImp').setAttribute('aria-selected', String(!sub));
+    if (sub) requestAnimationFrame(() => scrollToActive(true));
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+  $('#btnEdit').addEventListener('click', () => {
+    if (state.editMode) {
+      state.lines = state.lines.map(l => l).sort((a, b) => a.t - b.t);
+      persistNow();
+    }
+    state.editMode = !state.editMode;
+    state.active = -1;
+    renderList(); renderNow();
+  });
+
+  // ---------- Video loading ----------
+  function setStatus(id, text, cls) { const s = $(id); s.textContent = text; s.className = 'status ' + (cls || ''); }
+
+  function fillTextareas() {
+    $('#jpText').value = state.lines.length ? linesToJaText(state.lines) : '';
+    $('#myText').value = linesToMyText(state.lines);
+    setStatus('#stJa', state.lines.length ? ('သိမ်းထားပြီး: Japanese ' + state.lines.length + ' ကြောင်း') : '', state.lines.length ? 'ok' : '');
+    setStatus('#stMy', '', '');
+  }
+
+  function setVideo(id) {
+    persistNow();
+    state.videoId = id;
+    state.lines = store.load(id);
+    state.active = -1; state.repeat = false; state.repeatIdx = -1; state.editMode = false;
+    $('#btnRepeat').classList.remove('on'); $('#btnRepeat').setAttribute('aria-pressed', 'false');
+    store.setLast(id);
+    $('#urlInput').value = 'https://youtu.be/' + id;
+    fillTextareas(); renderList(); renderNow();
+    showView(state.lines.length ? 'sub' : 'imp');
+    Player.load(id);
+  }
+
+  $('#urlForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = $('#urlMsg');
+    const id = extractVideoId($('#urlInput').value);
+    if (!id) {
+      msg.textContent = 'YouTube link မမှန်ပါ။ youtube.com/watch?v=… သို့မဟုတ် youtu.be/… ပုံစံ ထည့်ပါ။';
+      msg.hidden = false; return;
+    }
+    msg.hidden = true;
+    $('#urlInput').blur();
+    setVideo(id);
+  });
+
+  // ---------- Import ----------
+  $('#btnApplyJa').addEventListener('click', () => {
+    if (!state.videoId) return setStatus('#stJa', 'YouTube link ကို အရင်ထည့်ပြီး video ဖွင့်ပါ။', 'err');
+    const r = parseEntries($('#jpText').value);
+    if (!r.hasTimestamps) return setStatus('#stJa', 'Timestamp မတွေ့ပါ။ [0:03] သို့မဟုတ် 0:03 ပုံစံ လိုအပ်ပါတယ်။', 'err');
+    if (!r.entries.length) return setStatus('#stJa', 'စာသား မတွေ့ပါ။', 'err');
+    state.lines = buildLines(r.entries);
+    state.active = -1; state.repeatIdx = state.repeat ? 0 : -1;
+    persistNow();
+    renderList(); renderNow();
+    const last = state.lines[state.lines.length - 1];
+    let t = '✓ Japanese ' + state.lines.length + ' ကြောင်း (' + fmtTime(state.lines[0].t) + ' → ' + fmtTime(last.t) + ') အစားထိုးပြီး သိမ်းပြီး။';
+    let cls = 'ok';
+    if (r.ignored) { t += ' Timestamp မပါတဲ့ ' + r.ignored + ' ကြောင်းကို ကျော်ထားသည်။'; cls = 'warn'; }
+    if ($('#myText').value.trim()) t += ' Myanmar ကို ပြန်တွဲဖို့ ② ကို နှိပ်ပါ။';
+    setStatus('#stJa', t, cls);
+    setStatus('#stMy', '', '');
+  });
+
+  $('#btnApplyMy').addEventListener('click', () => {
+    if (!state.lines.length) return setStatus('#stMy', 'Japanese transcript ကို အရင်ထည့်ပါ။', 'err');
+    const raw = $('#myText').value;
+    if (!raw.trim()) return setStatus('#stMy', 'Myanmar စာသား မရှိပါ။', 'err');
+    const res = pairTranslation(state.lines, raw);
+    state.lines = res.lines;
+    persistNow(); renderList(); renderNow();
+    const how = res.mode === 'time' ? 'timestamp အလိုက်' : 'အစဉ်လိုက်';
+    if (res.mismatch) {
+      setStatus('#stMy', '⚠ Japanese ' + res.jaCount + ' ကြောင်း / Myanmar ' + res.myCount + ' ကြောင်း မတူပါ (' + how + ' တွဲထားသည်)။ "စာတန်း" tab → "ပြင်ဆင်မယ်" မှာ အဝါရောင်မျဉ်းပါတဲ့ စာကြောင်းတွေကို ပြင်ပါ။', 'warn');
+    } else {
+      setStatus('#stMy', '✓ ' + res.myCount + ' ကြောင်း ' + how + ' တွဲပြီး သိမ်းပြီး။', 'ok');
+    }
+  });
+
+  let clearArmed = null;
+  $('#btnClear').addEventListener('click', e => {
+    if (!state.videoId) return;
+    const b = e.currentTarget;
+    if (!clearArmed) {
+      b.textContent = 'သေချာလား? ထပ်နှိပ်ပါ';
+      clearArmed = setTimeout(() => { clearArmed = null; b.textContent = 'ဒီ video ရဲ့ data အားလုံး ဖျက်မယ်'; }, 3500);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null;
+    b.textContent = 'ဒီ video ရဲ့ data အားလုံး ဖျက်မယ်';
+    store.remove(state.videoId);
+    state.lines = []; state.active = -1;
+    fillTextareas(); renderList(); renderNow();
+  });
+
+  // ---------- Start ----------
+  renderList(); renderNow(); updateMuteBtn();
+  const last = store.getLast();
+  if (last && /^[A-Za-z0-9_-]{11}$/.test(last)) setVideo(last);
 })();
 </script>
 </body>
