@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Lingua Shadow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--surface2:#1e222b;--line:#2a2f3a;--text:#e9ecf1;--muted:#8d95a5;--accent:#6ea8ff;--soft:#1b2a45;--good:#4cc38a;--bad:#ff6b6b;--font:"Noto Sans JP","Noto Sans Myanmar",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:15px/1.6 var(--font);display:flex;flex-direction:column}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}.top{padding:10px 12px 8px}.top form{display:flex;gap:8px}.top input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.btn{background:var(--accent);color:#07101f;border:0;border-radius:10px;padding:9px 13px;font-weight:700}.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line);font-weight:500}.small{padding:6px 10px;font-size:13px}.msg{color:var(--bad);font-size:13px;margin:5px 2px}.stage{background:#000}.player{position:relative;background:#000;margin:auto;width:min(100%,720px);aspect-ratio:16/9}.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:var(--surface);color:var(--muted)}.now{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);min-height:82px}.ja{font-size:19px;line-height:1.5}.my{margin-top:3px;color:var(--accent);font-size:16px;line-height:1.7}.hint{color:var(--muted);font-size:14px}.controls{display:flex;gap:6px;padding:8px 10px;align-items:center;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}.controls .btn{padding:7px 9px;font-size:14px}.grow{flex:1}.controls select{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px}.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:none;border:0;color:var(--muted);padding:11px;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}main{flex:1;min-height:0;position:relative}.view{height:100%;display:flex;flex-direction:column;min-height:0}.toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}#list{flex:1;overflow:auto;padding-bottom:30px}.row{display:flex;gap:10px;padding:10px 14px;border-left:3px solid transparent;cursor:pointer}.row .time{width:48px;flex:none;color:var(--muted);font-size:12px;padding-top:4px;font-variant-numeric:tabular-nums}.row .txt{min-width:0}.row .lineja{font-size:17px;overflow-wrap:anywhere}.row .linemy{color:var(--muted);overflow-wrap:anywhere}.row.active{background:var(--soft);border-left-color:var(--accent)}.row.active .linemy,.row.active .time{color:#bcd6ff}.empty{padding:25px 18px;text-align:center;color:var(--muted)}.import{overflow:auto;padding:12px 14px 30px;display:grid;gap:8px;align-content:start}.import label{font-weight:700;margin-top:8px}.sub{font-size:13px;color:var(--muted)}textarea{width:100%;min-height:130px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;line-height:1.6}textarea:focus,input:focus{outline:1px solid var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:13px;min-height:1.4em}.ok{color:var(--good)}.err{color:var(--bad)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+<form id="urlForm"><input id="urlInput" inputmode="url" placeholder="YouTube link ကို ဒီမှာထည့်ပါ" aria-label="YouTube link"><button class="btn">ဖွင့်မယ်</button></form>
+<div id="urlMsg" class="msg" hidden></div>
+</header>
+<div class="stage"><div class="player" id="playerHost"><div class="note" id="playerNote">YouTube link ထည့်ပြီး video ကို ဖွင့်ပါ။</div></div></div>
+<section class="now" id="now" aria-live="polite"><div class="hint">Video ဖွင့်ပြီး စာတန်းထည့်လိုက်ရင် ဒီမှာပေါ်ပါမယ်။</div></section>
+<div class="controls">
+<button class="btn ghost" id="prev">‹ ရှေ့</button><button class="btn ghost" id="play">▶</button><button class="btn ghost" id="next">နောက် ›</button><span class="grow"></span>
+<button class="btn ghost" id="repeat" aria-pressed="false">↻ ထပ်ပြော</button>
+<select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+</div>
+<nav class="tabs"><button id="tabSub" aria-selected="true">စာတန်း</button><button id="tabImp" aria-selected="false">ထည့်သွင်းရန်</button></nav>
+<main>
+<section class="view" id="viewSub"><div class="toolbar"><span id="counts">စာတန်း မရှိသေးပါ</span><span class="grow"></span><button class="btn ghost small" id="edit">ပြင်ဆင်မယ်</button></div><div id="list"><div class="empty">YouTube link ဖွင့်ပြီး “ထည့်သွင်းရန်” မှာ စာတန်းတွေ ထည့်ပါ။</div></div></section>
+<section class="view import" id="viewImp" hidden>
+<label for="jpText">① Japanese စာတန်း</label><div class="sub">[0:03] စာသား ပုံစံ (သို့) 0:03 နဲ့ စာသား ပုံစံ အသုံးပြုနိုင်ပါတယ်။</div>
+<textarea id="jpText" placeholder="[0:00] こんにちは。&#10;[0:03] 元気ですか。"></textarea>
+<div class="actions"><button class="btn" id="applyJa">Japanese ထည့်မယ်</button></div><div class="status" id="stJa"></div>
+<label for="myText">② မြန်မာဘာသာပြန်</label><div class="sub">Japanese စာကြောင်းအစီအစဉ်အတိုင်း မြန်မာဘာသာပြန်ကို တစ်ကြောင်းစီ ထည့်ပါ။ Timestamp ပါလည်းရပါတယ်။</div>
+<textarea id="myText" placeholder="မင်္ဂလာပါ။&#10;နေကောင်းလား။"></textarea>
+<div class="actions"><button class="btn" id="applyMy">မြန်မာဘာသာပြန် တွဲမယ်</button><button class="btn ghost" id="clear">ဒီ video ရဲ့ စာတန်းဖျက်မယ်</button></div><div class="status" id="stMy"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const TS=/^\\s*[\\[\\(（【]?\\s*(?:(\\d{1,2}):)?(\\d{1,2}):(\\d{2})(?:[.,](\\d{1,3}))?[\\]\\)）】]?\\s*(?:[-–—]\\s*)?(.*)$/;
+function seconds(h,m,s,f){let a=+(h||0),b=+m,c=+s;if(c>=60||b>=60)return null;return a*3600+b*60+c+(f?Number("0."+f):0)}
+function formatTime(t){t=Math.max(0,Math.floor(t));let h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`}
+function parseEntries(raw){
+ const rows=String(raw||"").replace(/\\r/g,"").split("\\n").map(x=>x.trim()).filter(Boolean).map(line=>{let m=TS.exec(line);if(m){let t=seconds(m[1],m[2],m[3],m[4]);if(t!==null)return {t,text:(m[5]||"").trim()}}return {t:null,text:line}});
+ const timed=rows.some(x=>x.t!==null);if(!timed)return rows.map(x=>({t:null,text:x.text}));
+ let out=[],cur=null;for(const r of rows){if(r.t!==null){cur={t:r.t,text:r.text};out.push(cur)}else if(cur)cur.text+=(cur.text?" ":"")+r.text}return out.filter(x=>x.text);
+}
+function videoId(value){let s=value.trim();if(/^[\\w-]{11}$/.test(s))return s;try{let u=new URL(/^https?:\\/\\//i.test(s)?s:"https://"+s),host=u.hostname.replace(/^(www|m|music)\\./,"");let id=host==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]:u.searchParams.get("v");if(!id){let p=u.pathname.split("/").filter(Boolean);if(["embed","shorts","live"].includes(p[0]))id=p[1]}return id&&/^[\\w-]{11}$/.test(id)?id:null}catch(e){return null}}
+let player=null, currentId=null, lines=[], active=-1, repeat=false, repeatIndex=-1, editMode=false;
+const key=id=>"lingua-shadow-v1-"+id;
+function save(){if(currentId)localStorage.setItem(key(currentId),JSON.stringify(lines))}
+function load(id){try{let v=JSON.parse(localStorage.getItem(key(id))||"[]");return Array.isArray(v)?v.filter(x=>typeof x.t==="number"&&typeof x.ja==="string"):[]}catch(e){return []}}
+function showTab(which){let imp=which==="imp";$("#viewSub").hidden=imp;$("#viewImp").hidden=!imp;$("#tabSub").setAttribute("aria-selected",String(!imp));$("#tabImp").setAttribute("aria-selected",String(imp))}
+$("#tabSub").onclick=()=>showTab("sub");$("#tabImp").onclick=()=>showTab("imp");
+function render(){
+ $("#counts").textContent=`${lines.length} စာကြောင်း · ဘာသာပြန် ${lines.filter(x=>x.my).length} ကြောင်း`;
+ let list=$("#list");list.replaceChildren();if(!lines.length){list.innerHTML='<div class="empty">စာတန်း မရှိသေးပါ။ “ထည့်သွင်းရန်” ကိုနှိပ်ပြီး စာသားထည့်ပါ။</div>';return}
+ lines.forEach((l,i)=>{let row=document.createElement("div");row.className="row"+(i===active?" active":"");let tm=document.createElement("div");tm.className="time";tm.textContent=formatTime(l.t);let txt=document.createElement("div");txt.className="txt";
+ if(editMode){let ja=document.createElement("textarea");ja.value=l.ja;ja.rows=2;ja.placeholder="Japanese";ja.onchange=()=>{l.ja=ja.value.trim();save();render()};let my=document.createElement("textarea");my.value=l.my||"";my.rows=2;my.placeholder="မြန်မာဘာသာပြန်";my.onchange=()=>{l.my=my.value.trim();save();render()};txt.append(ja,my);let del=document.createElement("button");del.className="btn ghost small";del.textContent="ဖျက်";del.onclick=()=>{lines.splice(i,1);save();render()};row.append(tm,txt,del)}
+ else{let ja=document.createElement("div");ja.className="lineja";ja.textContent=l.ja;let my=document.createElement("div");my.className="linemy";my.textContent=l.my||"ဘာသာပြန် မထည့်ရသေးပါ";txt.append(ja,my);row.append(tm,txt);row.onclick=()=>{if(player){player.seekTo(l.t,true);player.playVideo()}}}
+ list.append(row)});
+}
+$("#edit").onclick=()=>{editMode=!editMode;$("#edit").textContent=editMode?"ပြီးပြီ":"ပြင်ဆင်မယ်";render()};
+function activeAt(t){let n=-1;for(let i=0;i<lines.length;i++){if(lines[i].t<=t+.05)n=i;else break}return n}
+function update(){
+ if(!player||typeof player.getCurrentTime!=="function")return;let t=player.getCurrentTime(),i=activeAt(t);
+ if(repeat&&repeatIndex>=0&&i!==repeatIndex&&t>lines[repeatIndex].t){player.seekTo(lines[repeatIndex].t,true);return}
+ if(i!==active){active=i;render();let now=$("#now");now.replaceChildren();if(i<0){let h=document.createElement("div");h.className="hint";h.textContent="စာတန်း စတင်မည့်အချိန်ကို စောင့်နေပါတယ်။";now.append(h)}else{let a=document.createElement("div");a.className="ja";a.textContent=lines[i].ja;let b=document.createElement("div");b.className="my";b.textContent=lines[i].my||"";now.append(a,b)}}
+}
+function loadVideo(id){
+ currentId=id;lines=load(id);active=-1;repeatIndex=-1;render();$("#urlMsg").hidden=true;$("#playerNote").hidden=false;$("#playerNote").textContent="Video ကို ဖွင့်နေပါတယ်…";
+ if(player){try{player.destroy()}catch(e){}player=null}
+ const mount=document.createElement("div");mount.id="yt-player";$("#playerHost").replaceChildren(mount);
+ if(!window.YT||!YT.Player){$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube player မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။";return}
+ player=new YT.Player("yt-player",{videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$("#playerNote").hidden=true;player.setPlaybackRate(Number($("#rate").value))},onError:e=>{$("#playerNote").hidden=false;$("#playerNote").textContent="ဒီ video ကို ဖွင့်မရပါ။ Video public ဖြစ်မဖြစ် စစ်ပါ။ (Error "+e.data+")"}}});
+}
+$("#urlForm").onsubmit=e=>{e.preventDefault();let id=videoId($("#urlInput").value);if(!id){$("#urlMsg").textContent="YouTube link မှန်မှန်ထည့်ပေးပါ။";$("#urlMsg").hidden=false;return}loadVideo(id);showTab("sub")};
+$("#applyJa").onclick=()=>{if(!currentId){$("#stJa").textContent="အရင်ဆုံး YouTube video link ဖွင့်ပါ။";$("#stJa").className="status err";return}let entries=parseEntries($("#jpText").value);if(!entries.length){$("#stJa").textContent="Japanese စာသား မတွေ့ပါ။";$("#stJa").className="status err";return}if(entries.some(x=>x.t===null)){let start=0;lines=entries.map((x,i)=>({t:start+i*4,ja:x.text,my:""}))}else lines=entries.map(x=>({t:x.t,ja:x.text,my:""})).sort((a,b)=>a.t-b.t);active=-1;save();render();$("#stJa").textContent=`${lines.length} ကြောင်း ထည့်ပြီးပါပြီ။`;$("#stJa").className="status ok";showTab("sub")};
+$("#applyMy").onclick=()=>{if(!lines.length){$("#stMy").textContent="အရင်ဆုံး Japanese စာတန်း ထည့်ပါ။";$("#stMy").className="status err";return}let entries=parseEntries($("#myText").value);if(!entries.length){$("#stMy").textContent="မြန်မာစာ မတွေ့ပါ။";$("#stMy").className="status err";return}let timed=entries.every(x=>x.t!==null),matched=0;if(timed){entries.forEach(e=>{let i=lines.findIndex(l=>Math.round(l.t)===Math.round(e.t));if(i>=0){lines[i].my=e.text;matched++}})}if(!timed||matched===0){entries.forEach((e,i)=>{if(lines[i])lines[i].my=e.text})}save();render();let count=lines.filter(x=>x.my).length;$("#stMy").textContent=`မြန်မာဘာသာပြန် ${count} ကြောင်း တွဲပြီးပါပြီ။`;$("#stMy").className="status ok";showTab("sub")};
+$("#clear").onclick=()=>{if(!currentId){$("#stMy").textContent="Video မဖွင့်ရသေးပါ။";return}if(confirm("ဒီ video ရဲ့ စာတန်းအားလုံး ဖျက်မှာ သေချာပါသလား။")){localStorage.removeItem(key(currentId));lines=[];active=-1;render();$("#now").innerHTML='<div class="hint">စာတန်းဖျက်ပြီးပါပြီ။</div>'}};
+$("#play").onclick=()=>{if(!player)return;let s=player.getPlayerState();if(s===1)player.pauseVideo();else player.playVideo()};
+$("#prev").onclick=()=>{if(!player||!lines.length)return;let t=player.getCurrentTime(),i=activeAt(t)-1;if(i<0)i=0;player.seekTo(lines[i].t,true);player.playVideo()};
+$("#next").onclick=()=>{if(!player||!lines.length)return;let i=activeAt(player.getCurrentTime())+1;if(i>=lines.length)i=lines.length-1;player.seekTo(lines[i].t,true);player.playVideo()};
+$("#repeat").onclick=()=>{repeat=!repeat;repeatIndex=repeat?activeAt(player?player.getCurrentTime():0):-1;$("#repeat").setAttribute("aria-pressed",String(repeat));$("#repeat").classList.toggle("on",repeat)};
+$("#rate").onchange=()=>{if(player)player.setPlaybackRate(Number($("#rate").value))};
+window.onYouTubeIframeAPIReady=()=>{};
+const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.onerror=()=>{$("#playerNote").textContent="YouTube API တင်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။"};document.head.append(api);
+setInterval(update,250);
+</script>
+</body>
+</html>
