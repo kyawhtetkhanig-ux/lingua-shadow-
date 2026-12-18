@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Lingua Shadow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1e222b;
+  --line: #2a2f3a;
+  --text: #e9ecf1;
+  --muted: #8d95a5;
+  --accent: #6ea8ff;
+  --accent-soft: #1b2a45;
+  --good: #4cc38a;
+  --warn: #f0b429;
+  --bad: #ff6b6b;
+  --font: "Noto Sans JP", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 15px; line-height: 1.6;
+  display: grid; grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* top bar */
+.top { padding: 10px 12px 8px; }
+.top form { display: flex; gap: 8px; }
+.top input {
+  flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; outline: none;
+}
+.top input:focus { border-color: var(--accent); }
+.btn {
+  background: var(--accent); color: #07101f; border: 0; border-radius: 10px;
+  padding: 10px 14px; font-weight: 700;
+}
+.btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.msg { margin: 6px 2px 0; font-size: 13px; color: var(--bad); }
+
+/* player */
+.stage { background: #000; }
+#playerHost {
+  position: relative; background: #000; margin-inline: auto;
+  aspect-ratio: 16 / 9; width: min(100%, calc(38dvh * 16 / 9));
+}
+#playerHost iframe, #playerHost #ytmount { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#playerNote {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  padding: 16px; color: var(--muted); background: var(--surface); font-size: 14px;
+}
+#playerNote.err { color: var(--bad); }
+
+/* current subtitle */
+.now { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 86px; }
+.now .ja { font-size: 19px; font-weight: 500; line-height: 1.5; }
+.now .my { margin-top: 2px; font-size: 16px; color: var(--accent); line-height: 1.75; }
+.now .hint { color: var(--muted); font-size: 14px; }
+
+.controls { display: flex; gap: 6px; padding: 8px 12px; align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); }
+.controls .btn { padding: 8px 10px; font-size: 14px; }
+.controls .grow { flex: 1; }
+.controls .on { background: var(--accent); color: #07101f; border-color: var(--accent); }
+.controls select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; }
+
+.tabs { display: flex; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs button {
+  flex: 1; background: none; border: 0; padding: 11px 0; color: var(--muted);
+  border-bottom: 2px solid transparent; font-weight: 500;
+}
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+main { min-height: 0; position: relative; }
+.view { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.toolbar .sp { flex: 1; }
+#list { flex: 1; overflow-y: auto; position: relative; padding: 6px 0 40vh; overscroll-behavior: contain; }
+
+.row { display: flex; gap: 10px; padding: 10px 14px; border-left: 3px solid transparent; cursor: pointer; }
+.row .t { flex: none; width: 46px; color: var(--muted); font-size: 12px; padding-top: 4px; font-variant-numeric: tabular-nums; }
+.row .txt { min-width: 0; }
+.row .ja { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+.row .my { color: var(--muted); font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+.row .my.none { opacity: .45; font-style: italic; }
+.row.active { background: var(--accent-soft); border-left-color: var(--accent); }
+.row.active .my { color: #bcd6ff; }
+.row.active .t { color: var(--accent); }
+
+.empty { padding: 28px 18px; color: var(--muted); text-align: center; }
+
+/* edit rows */
+.erow { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.erow.missing { border-left: 3px solid var(--warn); }
+.erow input, .erow textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; outline: none; resize: vertical;
+}
+.erow textarea { field-sizing: content; min-height: 2.4em; }
+.erow .stack { display: grid; gap: 6px; min-width: 0; }
+.erow .bad { border-color: var(--bad); }
+.erow .del { background: none; border: 1px solid var(--line); color: var(--bad); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+
+/* import */
+.import { overflow-y: auto; padding: 12px 14px 40px; display: grid; gap: 8px; align-content: start; }
+.import label { font-weight: 700; margin-top: 8px; }
+.import .sub { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.import textarea {
+  width: 100%; min-height: 150px; max-height: 38dvh; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; outline: none; resize: vertical; font-size: 14px; line-height: 1.6;
+}
+.import textarea:focus { border-color: var(--accent); }
+.status { font-size: 13px; min-height: 1.4em; }
+.status.ok { color: var(--good); }
+.status.warn { color: var(--warn); }
+.status.err { color: var(--bad); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.danger { color: var(--bad); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <form id="urlForm" autocomplete="off">
+    <input id="urlInput" type="text" inputmode="url" placeholder="YouTube link ကို paste လုပ်ပါ" aria-label="YouTube link">
+    <button class="btn" type="submit">ဖွင့်မယ်</button>
+  </form>
+  <div id="urlMsg" class="msg" hidden></div>
+</header>
+
+<div class="stage">
+  <div id="playerHost">
+    <div id="playerNote">YouTube link ထည့်ပြီး video ကို ဖွင့်ပါ။</div>
+  </div>
+</div>
+
+<section class="now" id="now" aria-live="polite">
+  <div class="hint">Video ဖွင့်ရင် လက်ရှိစာကြောင်း ဒီမှာပေါ်မယ်။</div>
+</section>
+
+<div class="controls">
+  <button class="btn ghost" id="btnPrev" type="button">‹ ရှေ့</button>
+  <button class="btn ghost" id="btnPlay" type="button">▶</button>
+  <button class="btn ghost" id="btnNext" type="button">နောက် ›</button>
+  <span class="grow"></span>
+  <button class="btn ghost" id="btnRepeat" type="button" aria-pressed="false">↻ ထပ်ပြော</button>
+  <select id="rate" aria-label="Playback speed">
+    <option value="0.5">0.5×</option>
+    <option value="0.75">0.75×</option>
+    <option value="1" selected>1×</option>
+    <option value="1.25">1.25×</option>
+  </select>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tabSub" aria-selected="true" data-view="sub">စာတန်း</button>
+  <button role="tab" id="tabImp" aria-selected="false" data-view="imp">ထည့်သွင်းရန်</button>
+</nav>
+
+<main>
+  <section class="view" id="viewSub">
+    <div class="toolbar">
+      <span id="counts"></span>
+      <span class="sp"></span>
+      <button class="btn ghost small" id="btnEdit" type="button">ပြင်ဆင်မယ်</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="view import" id="viewImp" hidden>
+    <label for="jpText">① Japanese Transcript</label>
+    <div class="sub">YouTube ကနေ copy ကူးထားတဲ့ စာသား။ [0:03] စာသား ဒါမှမဟုတ် 0:03 ပြီး နောက်စာကြောင်းမှာ စာသား ပုံစံ နှစ်မျိုးလုံးရတယ်။</div>
+    <textarea id="jpText" spellcheck="false" placeholder="[0:00] ちょっと今本当に困ってて、お金貸してくれない？&#10;[0:03] 仲のいい友達にも1円も貸さない。"></textarea>
+    <div class="actions"><button class="btn" id="btnApplyJa" type="button">Japanese ထည့်မယ် (အဟောင်းကို အစားထိုး)</button></div>
+    <div class="status" id="stJa"></div>
+
+    <label for="myText">② Myanmar ဘာသာပြန်</label>
+    <div class="sub">ChatGPT မှာ ပြန်ထားတဲ့ စာသား။ စာကြောင်းတစ်ကြောင်းစီ၊ ဒါမှမဟုတ် timestamp ပါတဲ့ပုံစံ။</div>
+    <textarea id="myText" spellcheck="false" placeholder="ကျွန်တော် အခု တကယ်ပဲ အခက်အခဲ ရှိနေတယ်၊ ပိုက်ဆံ ချေးပေးနိုင်မလား။"></textarea>
+    <div class="actions"><button class="btn" id="btnApplyMy" type="button">Myanmar ကို တွဲမယ်</button></div>
+    <div class="status" id="stMy"></div>
+
+    <div class="actions" style="margin-top:14px">
+      <button class="btn ghost danger" id="btnClear" type="button">ဒီ video ရဲ့ data အားလုံး ဖျက်မယ်</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/*CORE_START*/
+// ---------- Core logic (no DOM; tested in Node) ----------
+const TS_RE = /^\s*[\[\(（【]?\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?(?![\d:])\s*[\]\)）】]?\s*[-–—]?\s*(.*)$/;
+
+function tsToSeconds(h, m, s, frac) {
+  const hh = h ? parseInt(h, 10) : 0;
+  const mm = parseInt(m, 10);
+  const ss = parseInt(s, 10);
+  if (ss >= 60) return null;
+  const f = frac ? parseFloat('0.' + frac) : 0;
+  return hh * 3600 + mm * 60 + ss + f;
+}
+
+function parseClock(str) {
+  const s = String(str == null ? '' : str).trim();
+  let m = /^(?:(\d+):)?(\d+):(\d{2})(?:[.,](\d+))?$/.exec(s);
+  if (m) return tsToSeconds(m[1], m[2], m[3], m[4]);
+  if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  return null;
+}
+
+function fmtTime(t) {
+  t = Math.max(0, Math.floor(t + 1e-6));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const s = t % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+}
+
+function extractVideoId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  const ID = /^[A-Za-z0-9_-]{11}$/;
+  if (ID.test(s)) return s;
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') {
+    id = u.pathname.split('/').filter(Boolean)[0];
+  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (u.searchParams.get('v')) id = u.searchParams.get('v');
+    else if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) id = parts[1];
+  }
+  return id && ID.test(id) ? id : null;
+}
+
+const CJK_END = /[\u3000-\u9fff\uff00-\uffef]$/;
+
+// Parse pasted text into entries. Handles "[0:03] text", "0:03 text", and
+// "0:03" on its own line followed by the text on the next line(s).
+function parseEntries(raw) {
+  const rows = String(raw == null ? '' : raw).replace(/\r/g, '').split('\n')
+    .map(l => l.trim()).filter(Boolean)
+    .map(l => {
+      const m = TS_RE.exec(l);
+      if (m) {
+        const ts = tsToSeconds(m[1], m[2], m[3], m[4]);
+        if (ts !== null) return { ts, text: (m[5] || '').trim() };
+      }
+      return { ts: null, text: l };
+    });
+  const hasTimestamps = rows.some(r => r.ts !== null);
+  if (!hasTimestamps) {
+    return { entries: rows.map(r => ({ t: null, text: r.text })), hasTimestamps: false, ignored: 0 };
+  }
+  const entries = [];
+  let cur = null, ignored = 0;
+  for (const r of rows) {
+    if (r.ts !== null) { cur = { t: r.ts, text: r.text }; entries.push(cur); }
+    else if (cur) {
+      const glue = cur.text && !CJK_END.test(cur.text) ? ' ' : '';
+      cur.text = cur.text ? cur.text + glue + r.text : r.text;
+    } else ignored++;
+  }
+  return { entries: entries.filter(e => e.text), hasTimestamps: true, ignored };
+}
+
+function buildLines(entries) {
+  return entries
+    .map(e => ({ t: e.t, ja: e.text, my: '' }))
+    .sort((a, b) => a.t - b.t);
+}
+
+// Pair Myanmar text with existing lines. By timestamp when the translation has
+// timestamps that line up, otherwise by order.
+function pairTranslation(lines, raw) {
+  const r = parseEntries(raw);
+  const n = r.entries.length;
+  const out = lines.map(l => ({ t: l.t, ja: l.ja, my: '' }));
+  let mode = 'order', hit = 0;
+  if (r.hasTimestamps && n > 0 && r.entries.every(e => e.t !== null)) {
+    const buckets = new Map();
+    for (const e of r.entries) {
+      const k = Math.round(e.t);
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(e.text);
+    }
+    const tmp = out.map(l => {
+      const b = buckets.get(Math.round(l.t));
+      if (b && b.length) { hit++; return b.shift(); }
+      return '';
+    });
+    // Every Myanmar timestamp found its Japanese partner (or nearly every Japanese
+    // line got one): pair by time, so a missing line can't shift the rest.
+    if (hit === n || (out.length && hit / out.length >= 0.8)) {
+      mode = 'time';
+      tmp.forEach((txt, i) => { out[i].my = txt; });
+    } else hit = 0;
+  }
+  if (mode === 'order') {
+    r.entries.forEach((e, i) => { if (i < out.length) out[i].my = e.text; });
+  }
+  const mismatch = mode === 'order' ? n !== out.length : (hit !== out.length || hit !== n);
+  return { lines: out, mode, jaCount: out.length, myCount: n, mismatch };
+}
+
+function findActive(lines, time) {
+  let lo = 0, hi = lines.length - 1, ans = -1;
+  const x = time + 0.05;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (lines[mid].t <= x) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function lineEnd(lines, i) {
+  for (let j = i + 1; j < lines.length; j++) if (lines[j].t > lines[i].t) return lines[j].t;
+  return lines[i].t + 6;
+}
+
+function linesToJaText(lines) {
+  return lines.map(l => '[' + fmtTime(l.t) + '] ' + l.ja).join('\n');
+}
+function linesToMyText(lines) {
+  return lines.filter(l => l.my).map(l => '[' + fmtTime(l.t) + '] ' + l.my).join('\n');
+}
+
+// Per-video storage. Every video has its own key, so videos never mix and
+// nothing is ever pre-filled with sample data.
+function makeStore(getStorage) {
+  const mem = {};
+  const P = 'lingua:v1:';
+  function st() { try { return getStorage(); } catch (e) { return null; } }
+  function get(k) {
+    try { const s = st(); if (s) { const v = s.getItem(k); if (v !== null) return v; } } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+  }
+  function set(k, v) {
+    mem[k] = v;
+    try { const s = st(); if (s) s.setItem(k, v); } catch (e) {}
+  }
+  function del(k) {
+    delete mem[k];
+    try { const s = st(); if (s) s.removeItem(k); } catch (e) {}
+  }
+  return {
+    load(id) {
+      const raw = get(P + 'video:' + id);
+      if (!raw) return [];
+      try {
+        const d = JSON.parse(raw);
+        return Array.isArray(d.lines) ? d.lines.filter(l => l && typeof l.t === 'number') : [];
+      } catch (e) { return []; }
+    },
+    save(id, lines) { set(P + 'video:' + id, JSON.stringify({ lines, updated: Date.now() })); },
+    remove(id) { del(P + 'video:' + id); },
+    getLast() { return get(P + 'last'); },
+    setLast(id) { set(P + 'last', id); }
+  };
+}
+/*CORE_END*/
+</script>
+
+<script>
+// ---------- App ----------
+(function () {
+  const $ = s => document.querySelector(s);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  const store = makeStore(() => window.localStorage);
+  const state = {
+    videoId: null, lines: [], active: -1,
+    repeat: false, repeatIdx: -1, editMode: false,
+    userScrollAt: 0, lastRepeatSeek: 0, rate: 1
+  };
+  let rowEls = [];
+
+  // ---------- Player (official YouTube embed) ----------
+  const Player = (function () {
+    const host = $('#playerHost');
+    const note = $('#playerNote');
+    let mode = null;          // 'api' | 'msg'
+    let yt = null, iframe = null;
+    let lastTime = 0, lastStamp = 0, pState = -1, gotMsg = false, handshake = null;
+    let booting = null;
+
+    function origin() { return /^https?:$/.test(location.protocol) ? location.origin : null; }
+
+    function showNote(text, isErr) {
+      note.textContent = text; note.className = isErr ? 'err' : ''; note.hidden = false;
+    }
+    function hideNote() { note.hidden = true; }
+
+    function onError(code) {
+      const map = {
+        2: 'Video ID မမှန်ပါ။',
+        5: 'Player အမှားဖြစ်သွားသည်။ ပြန်စမ်းပါ။',
+        100: 'Video မတွေ့ပါ (ဖျက်ထားသည် သို့မဟုတ် private ဖြစ်နိုင်သည်)။',
+        101: 'ဒီ video ကို ပိုင်ရှင်က embed လုပ်ခွင့် မပေးထားပါ။ တခြား video စမ်းပါ။',
+        150: 'ဒီ video ကို ပိုင်ရှင်က embed လုပ်ခွင့် မပေးထားပါ။ တခြား video စမ်းပါ။',
+        153: 'Player ဖွင့်လို့မရပါ။ ဖိုင်ကို https:// လိပ်စာကနေ ဖွင့်ရပါမယ် (file:// မရပါ)။'
+      };
+      showNote(map[code] || ('Player အမှား (code ' + code + ')'), true);
+    }
+
+    function loadApi() {
+      return new Promise((resolve, reject) => {
+        if (window.YT && window.YT.Player) return resolve();
+        const timer = setTimeout(() => reject(new Error('timeout')), 6000);
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { try { prev && prev(); } catch (e) {} clearTimeout(timer); resolve(); };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.onerror = () => { clearTimeout(timer); reject(new Error('load')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function cmd(func, args) {
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
+    }
+
+    function createApi(id) {
+      host.querySelectorAll('#ytmount, iframe').forEach(n => n.remove());
+      const mount = document.createElement('div');
+      mount.id = 'ytmount';
+      host.appendChild(mount);
+      const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+      const o = origin();
+      if (o) vars.origin = o;
+      yt = new YT.Player('ytmount', {
+        videoId: id, playerVars: vars,
+        events: {
+          onReady: () => { hideNote(); try { yt.setPlaybackRate(state.rate); } catch (e) {} },
+          onStateChange: e => { pState = e.data; },
+          onError: e => onError(e.data)
+        }
+      });
+    }
+
+    function createMsg(id) {
+      host.querySelectorAll('#ytmount, iframe').forEach(n => n.remove());
+      iframe = document.createElement('iframe');
+      let src = 'https://www.youtube.com/embed/' + id + '?enablejsapi=1&playsinline=1&rel=0&modestbranding=1';
+      const o = origin();
+      if (o) src += '&origin=' + encodeURIComponent(o);
+      iframe.src = src;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.title = 'YouTube video';
+      gotMsg = false; lastTime = 0; pState = -1;
+      iframe.addEventListener('load', () => {
+        hideNote();
+        let tries = 0;
+        clearInterval(handshake);
+        handshake = setInterval(() => {
+          if (gotMsg || ++tries > 40) return clearInterval(handshake);
+          try { iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+        }, 250);
+        setTimeout(() => { try { cmd('setPlaybackRate', [state.rate]); } catch (e) {} }, 1200);
+      });
+      host.appendChild(iframe);
+    }
+
+    window.addEventListener('message', e => {
+      if (mode !== 'msg' || !iframe || e.source !== iframe.contentWindow) return;
+      let d = e.data;
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch
