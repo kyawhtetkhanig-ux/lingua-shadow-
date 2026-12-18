@@ -39,15 +39,15 @@
 </main>
 <script>
 const $=s=>document.querySelector(s);
-const TS=/^\\s*[\\[\\(（【]?\\s*(?:(\\d{1,2}):)?(\\d{1,2}):(\\d{2})(?:[.,](\\d{1,3}))?[\\]\\)）】]?\\s*(?:[-–—]\\s*)?(.*)$/;
+const TS=/^\s*[\[\(（【]?\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?[\]\)）】]?\s*(?:[-–—]\s*)?(.*)$/;
 function seconds(h,m,s,f){let a=+(h||0),b=+m,c=+s;if(c>=60||b>=60)return null;return a*3600+b*60+c+(f?Number("0."+f):0)}
 function formatTime(t){t=Math.max(0,Math.floor(t));let h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`}
 function parseEntries(raw){
- const rows=String(raw||"").replace(/\\r/g,"").split("\\n").map(x=>x.trim()).filter(Boolean).map(line=>{let m=TS.exec(line);if(m){let t=seconds(m[1],m[2],m[3],m[4]);if(t!==null)return {t,text:(m[5]||"").trim()}}return {t:null,text:line}});
+ const rows=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{let m=TS.exec(line);if(m){let t=seconds(m[1],m[2],m[3],m[4]);if(t!==null)return {t,text:(m[5]||"").trim()}}return {t:null,text:line}});
  const timed=rows.some(x=>x.t!==null);if(!timed)return rows.map(x=>({t:null,text:x.text}));
  let out=[],cur=null;for(const r of rows){if(r.t!==null){cur={t:r.t,text:r.text};out.push(cur)}else if(cur)cur.text+=(cur.text?" ":"")+r.text}return out.filter(x=>x.text);
 }
-function videoId(value){let s=value.trim();if(/^[\\w-]{11}$/.test(s))return s;try{let u=new URL(/^https?:\\/\\//i.test(s)?s:"https://"+s),host=u.hostname.replace(/^(www|m|music)\\./,"");let id=host==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]:u.searchParams.get("v");if(!id){let p=u.pathname.split("/").filter(Boolean);if(["embed","shorts","live"].includes(p[0]))id=p[1]}return id&&/^[\\w-]{11}$/.test(id)?id:null}catch(e){return null}}
+function videoId(value){let s=value.trim();if(/^[\w-]{11}$/.test(s))return s;try{let u=new URL(/^https?:\/\//i.test(s)?s:"https://"+s),host=u.hostname.replace(/^(www|m|music)\./,"");let id=host==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]:u.searchParams.get("v");if(!id){let p=u.pathname.split("/").filter(Boolean);if(["embed","shorts","live"].includes(p[0]))id=p[1]}return id&&/^[\w-]{11}$/.test(id)?id:null}catch(e){return null}}
 let player=null, currentId=null, lines=[], active=-1, repeat=false, repeatIndex=-1, editMode=false;
 const key=id=>"lingua-shadow-v1-"+id;
 function save(){if(currentId)localStorage.setItem(key(currentId),JSON.stringify(lines))}
@@ -69,12 +69,24 @@ function update(){
  if(repeat&&repeatIndex>=0&&i!==repeatIndex&&t>lines[repeatIndex].t){player.seekTo(lines[repeatIndex].t,true);return}
  if(i!==active){active=i;render();let now=$("#now");now.replaceChildren();if(i<0){let h=document.createElement("div");h.className="hint";h.textContent="စာတန်း စတင်မည့်အချိန်ကို စောင့်နေပါတယ်။";now.append(h)}else{let a=document.createElement("div");a.className="ja";a.textContent=lines[i].ja;let b=document.createElement("div");b.className="my";b.textContent=lines[i].my||"";now.append(a,b)}}
 }
+let ytReadyResolve, ytReadyReject;
+const ytReady = new Promise((resolve,reject)=>{ytReadyResolve=resolve;ytReadyReject=reject;});
+function markYouTubeReady(){ if(window.YT && window.YT.Player) ytReadyResolve(); }
+window.onYouTubeIframeAPIReady=markYouTubeReady;
+if(window.YT && window.YT.Player) markYouTubeReady();
 function loadVideo(id){
- currentId=id;lines=load(id);active=-1;repeatIndex=-1;render();$("#urlMsg").hidden=true;$("#playerNote").hidden=false;$("#playerNote").textContent="Video ကို ဖွင့်နေပါတယ်…";
+ currentId=id;lines=load(id);active=-1;repeatIndex=-1;render();$("#urlMsg").hidden=true;$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube player ကို ချိတ်ဆက်နေပါတယ်…";
  if(player){try{player.destroy()}catch(e){}player=null}
- const mount=document.createElement("div");mount.id="yt-player";$("#playerHost").replaceChildren(mount);
- if(!window.YT||!YT.Player){$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube player မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။";return}
- player=new YT.Player("yt-player",{videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$("#playerNote").hidden=true;player.setPlaybackRate(Number($("#rate").value))},onError:e=>{$("#playerNote").hidden=false;$("#playerNote").textContent="ဒီ video ကို ဖွင့်မရပါ။ Video public ဖြစ်မဖြစ် စစ်ပါ။ (Error "+e.data+")"}}});
+ const host=$("#playerHost");host.querySelectorAll("iframe,#yt-player").forEach(n=>n.remove());
+ const mount=document.createElement("div");mount.id="yt-player";host.appendChild(mount);
+ let finished=false;
+ const timeout=setTimeout(()=>{if(!finished){finished=true;$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube player မတင်နိုင်ပါ။ အင်တာနက် သို့မဟုတ် Browser ကို စစ်ပြီး ပြန်ဖွင့်ပါ။"}},12000);
+ ytReady.then(()=>{
+  if(finished)return;
+  clearTimeout(timeout);
+  if(!window.YT || !window.YT.Player) throw new Error("YouTube API unavailable");
+  player=new YT.Player("yt-player",{videoId:id,playerVars:{playsinline:1,rel:0,enablejsapi:1},events:{onReady:()=>{finished=true;$("#playerNote").hidden=true;try{player.setPlaybackRate(Number($("#rate").value))}catch(e){}},onError:e=>{finished=true;$("#playerNote").hidden=false;$("#playerNote").textContent="ဒီ video ကို YouTube က ဖွင့်ခွင့်မပြုပါ သို့မဟုတ် video မရှိပါ။ (Error "+e.data+")"}}});
+ }).catch(()=>{clearTimeout(timeout);finished=true;$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube player မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။"});
 }
 $("#urlForm").onsubmit=e=>{e.preventDefault();let id=videoId($("#urlInput").value);if(!id){$("#urlMsg").textContent="YouTube link မှန်မှန်ထည့်ပေးပါ။";$("#urlMsg").hidden=false;return}loadVideo(id);showTab("sub")};
 $("#applyJa").onclick=()=>{if(!currentId){$("#stJa").textContent="အရင်ဆုံး YouTube video link ဖွင့်ပါ။";$("#stJa").className="status err";return}let entries=parseEntries($("#jpText").value);if(!entries.length){$("#stJa").textContent="Japanese စာသား မတွေ့ပါ။";$("#stJa").className="status err";return}if(entries.some(x=>x.t===null)){let start=0;lines=entries.map((x,i)=>({t:start+i*4,ja:x.text,my:""}))}else lines=entries.map(x=>({t:x.t,ja:x.text,my:""})).sort((a,b)=>a.t-b.t);active=-1;save();render();$("#stJa").textContent=`${lines.length} ကြောင်း ထည့်ပြီးပါပြီ။`;$("#stJa").className="status ok";showTab("sub")};
@@ -85,8 +97,7 @@ $("#prev").onclick=()=>{if(!player||!lines.length)return;let t=player.getCurrent
 $("#next").onclick=()=>{if(!player||!lines.length)return;let i=activeAt(player.getCurrentTime())+1;if(i>=lines.length)i=lines.length-1;player.seekTo(lines[i].t,true);player.playVideo()};
 $("#repeat").onclick=()=>{repeat=!repeat;repeatIndex=repeat?activeAt(player?player.getCurrentTime():0):-1;$("#repeat").setAttribute("aria-pressed",String(repeat));$("#repeat").classList.toggle("on",repeat)};
 $("#rate").onchange=()=>{if(player)player.setPlaybackRate(Number($("#rate").value))};
-window.onYouTubeIframeAPIReady=()=>{};
-const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.onerror=()=>{$("#playerNote").textContent="YouTube API တင်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။"};document.head.append(api);
+const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;api.onerror=()=>{ytReadyReject(new Error("YouTube API load failed"));$("#playerNote").hidden=false;$("#playerNote").textContent="YouTube API တင်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပါ။"};document.head.append(api);
 setInterval(update,250);
 </script>
 </body>
