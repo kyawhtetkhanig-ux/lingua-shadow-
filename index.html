@@ -38,12 +38,12 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { padding: 10px 12px 8px; }
-.top form { display: flex; gap: 8px; }
-.top input {
+.url-bar { display: flex; gap: 8px; }
+.url-bar input {
   flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line);
   border-radius: 10px; padding: 10px 12px; outline: none;
 }
-.top input:focus { border-color: var(--accent); }
+.url-bar input:focus { border-color: var(--accent); }
 .btn {
   background: var(--accent); color: #07101f; border: 0; border-radius: 10px;
   padding: 10px 14px; font-weight: 700;
@@ -53,23 +53,40 @@ button { cursor: pointer; }
 .msg { margin: 6px 2px 0; font-size: 13px; color: var(--bad); }
 
 /* player */
-.stage { background: #000; }
+.stage { background: transparent; }
 #playerHost {
   position: relative; background: #000; margin-inline: auto;
-  aspect-ratio: 16 / 9; width: min(100%, calc(38dvh * 16 / 9));
+  width: 100%;
+}
+/* idle = compact bar, active = 16:9 video */
+#playerHost.idle { aspect-ratio: auto; }
+#playerHost.active {
+  aspect-ratio: 16 / 9;
+  width: min(100%, calc(34dvh * 16 / 9));
 }
 #playerHost iframe, #playerHost #ytmount {
   position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
 }
 #playerNote {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center;
-  padding: 16px; color: var(--muted); background: var(--surface); font-size: 14px;
+  padding: 10px 14px; color: var(--muted); background: var(--surface); font-size: 13px;
+}
+#playerHost.idle #playerNote {
+  position: static;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 #playerNote.err { color: var(--bad); }
 #playerNote a { color: var(--accent); }
+#directBar {
+  display: flex; justify-content: flex-end; padding: 4px 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+#directBar a { color: var(--accent); text-decoration: none; }
 
 /* current subtitle */
-.now { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 86px; }
+.now { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 72px; }
 .now .ja { font-size: 19px; font-weight: 500; line-height: 1.5; }
 .now .my { margin-top: 2px; font-size: 16px; color: var(--accent); line-height: 1.75; }
 .now .hint { color: var(--muted); font-size: 14px; }
@@ -136,16 +153,19 @@ main { min-height: 0; position: relative; }
 <body>
 
 <header class="top">
-  <form id="urlForm" autocomplete="off">
-    <input id="urlInput" type="text" inputmode="url" placeholder="YouTube link ကို paste လုပ်ပါ" aria-label="YouTube link">
-    <button class="btn" type="submit">ဖွင့်မယ်</button>
-  </form>
+  <div class="url-bar">
+    <input id="urlInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="YouTube link ကို paste လုပ်ပါ" aria-label="YouTube link">
+    <button class="btn" id="btnOpen" type="button">ဖွင့်မယ်</button>
+  </div>
   <div id="urlMsg" class="msg" hidden></div>
 </header>
 
 <div class="stage">
-  <div id="playerHost">
+  <div id="playerHost" class="idle">
     <div id="playerNote">YouTube link ထည့်ပြီး video ကို ဖွင့်ပါ။</div>
+  </div>
+  <div id="directBar" hidden>
+    <a id="directLink" href="#" target="_blank" rel="noopener">▶ YouTube မှာ ဖွင့်ကြည့်ပါ</a>
   </div>
 </div>
 
@@ -237,8 +257,13 @@ function extractVideoId(input) {
   if (!s) return null;
   const ID = /^[A-Za-z0-9_-]{11}$/;
   if (ID.test(s)) return s;
+  // Catch YouTube links even inside shared text
+  const direct = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/i.exec(s);
+  if (direct) return direct[1];
+  const urlMatch = /https?:\/\/[^\s]+/i.exec(s);
+  const candidate = urlMatch ? urlMatch[0] : s;
   let u;
-  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  try { u = new URL(/^https?:\/\//i.test(candidate) ? candidate : 'https://' + candidate); } catch (e) { return null; }
   const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
   let id = null;
   if (host === 'youtu.be') {
@@ -307,8 +332,6 @@ function pairTranslation(lines, raw) {
       if (b && b.length) { hit++; return b.shift(); }
       return '';
     });
-    // Every Myanmar timestamp found its Japanese partner (or nearly every Japanese
-    // line got one): pair by time, so a missing line can't shift the rest.
     if (hit === n || (out.length && hit / out.length >= 0.8)) {
       mode = 'time';
       tmp.forEach((txt, i) => { out[i].my = txt; });
@@ -398,16 +421,30 @@ function makeStore(getStorage) {
   };
   let rowEls = [];
 
+  function setHostMode(active) {
+    const h = $('#playerHost');
+    h.classList.toggle('idle', !active);
+    h.classList.toggle('active', !!active);
+  }
+
+  function updateDirectBar(id) {
+    const bar = $('#directBar');
+    const a = $('#directLink');
+    if (!id) { bar.hidden = true; return; }
+    bar.hidden = false;
+    a.href = 'https://www.youtube.com/watch?v=' + id;
+  }
+
   // ---------- Player (official YouTube embed, with automatic fallback) ----------
   const Player = (function () {
     const host = $('#playerHost');
     const note = $('#playerNote');
 
     let mode = null;            // 'api' | 'frame'
-    let yt = null;              // YT.Player instance
-    let frame = null;           // fallback <iframe>
-    let booting = null;         // promise for loading the IFrame API
-    let loadingId = null;       // video currently requested
+    let yt = null;
+    let frame = null;
+    let booting = null;
+    let loadingId = null;
     let ready = false;
     let stuckTimer = null;
     let handshake = null;
@@ -417,7 +454,10 @@ function makeStore(getStorage) {
     let lastTime = 0, lastStamp = 0, pState = -1, gotMsg = false;
 
     function origin() {
-      return /^https?:$/.test(location.protocol) ? location.origin : null;
+      try {
+        const o = window.location.origin;
+        return (o && o !== 'null' && /^https?:\/\//i.test(o)) ? o : null;
+      } catch (e) { return null; }
     }
 
     function showNote(html, isErr) {
@@ -446,7 +486,7 @@ function makeStore(getStorage) {
     }
 
     function blockedNote() {
-      showNote('ဒီ Browser/App မှာ YouTube video ကို ဖွင့်လို့ မရပါ။ Chrome စသည့် browser နဲ့ ဖွင့်ကြည့်ပါ။' + openLinkHtml(), true);
+      showNote('ဒီ Preview/Browser ထဲမှာ YouTube video ကို တိုက်ရိုက်ဖွင့်လို့ မရပါ။ Chrome/Safari မှာ ဖွင့်ကြည့်ပါ။' + openLinkHtml(), true);
     }
 
     function teardown() {
@@ -469,7 +509,7 @@ function makeStore(getStorage) {
           clearTimeout(timer);
           if (ok) resolve(); else reject(err || new Error('api'));
         };
-        const timer = setTimeout(() => finish(false, new Error('timeout')), 7000);
+        const timer = setTimeout(() => finish(false, new Error('timeout')), 5000);
         const prev = window.onYouTubeIframeAPIReady;
         window.onYouTubeIframeAPIReady = function () {
           try { prev && prev(); } catch (e) {}
@@ -527,10 +567,9 @@ function makeStore(getStorage) {
         return;
       }
 
-      // If the API player never becomes ready, fall back to a plain embed.
       stuckTimer = setTimeout(() => {
         if (!ready && loadingId === id) createFrame(id);
-      }, 8000);
+      }, 6000);
     }
 
     function frameSrc(id) {
@@ -573,7 +612,7 @@ function makeStore(getStorage) {
 
       frameTimer = setTimeout(() => {
         if (!frameLoaded) blockedNote();
-      }, 8000);
+      }, 6000);
     }
 
     window.addEventListener('message', e => {
@@ -594,10 +633,11 @@ function makeStore(getStorage) {
 
     async function load(id) {
       loadingId = id;
-      showNote('Video ဖွင့်နေသည်…', false);
+      setHostMode(true);
+      showNote('Video ဖွင့်နေသည်… <br><span style="font-size:12px">(YouTube မှာ ဖွင့်ချင်ရင် အောက်က link ကိုနှိပ်ပါ)</span>', false);
 
       if (mode === 'api' && yt && typeof yt.loadVideoById === 'function') {
-        try { yt.loadVideoById(id); hideNote(); return; } catch (e) { /* fall through */ }
+        try { yt.loadVideoById(id); hideNote(); return; } catch (e) {}
       }
       if (mode === 'frame') { createFrame(id); return; }
 
@@ -844,27 +884,34 @@ function makeStore(getStorage) {
   function setVideo(id) {
     persistNow();
     state.videoId = id;
-    state.lines = store.load(id);          // only THIS video's data; empty if none
+    state.lines = store.load(id);
     state.active = -1; state.repeat = false; state.repeatIdx = -1; state.editMode = false;
     $('#btnRepeat').classList.remove('on'); $('#btnRepeat').setAttribute('aria-pressed', 'false');
     store.setLast(id);
     $('#urlInput').value = 'https://youtu.be/' + id;
+    updateDirectBar(id);
     fillTextareas(); renderList(); renderNow();
     showView(state.lines.length ? 'sub' : 'imp');
     Player.load(id);
   }
 
-  $('#urlForm').addEventListener('submit', e => {
-    e.preventDefault();
+  // No <form> submit (blocked in sandboxed preview iframes). Use button click + Enter key.
+  function openFromInput() {
     const msg = $('#urlMsg');
     const id = extractVideoId($('#urlInput').value);
     if (!id) {
       msg.textContent = 'YouTube link မမှန်ပါ။ youtube.com/watch?v=… သို့မဟုတ် youtu.be/… ပုံစံ ထည့်ပါ။';
-      msg.hidden = false; return;
+      msg.hidden = false;
+      return;
     }
     msg.hidden = true;
     $('#urlInput').blur();
     setVideo(id);
+  }
+
+  $('#btnOpen').addEventListener('click', openFromInput);
+  $('#urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); openFromInput(); }
   });
 
   // ---------- Import ----------
@@ -918,6 +965,8 @@ function makeStore(getStorage) {
   });
 
   // ---------- Start ----------
+  setHostMode(false);
+  updateDirectBar(null);
   renderList(); renderNow();
   const last = store.getLast();
   if (last && /^[A-Za-z0-9_-]{11}$/.test(last)) setVideo(last);
