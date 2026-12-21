@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0d0b18" />
-  <title>DualSub JP → MM</title>
+  <title>DualSub JP to MM</title>
   <style>
     :root {
       --bg: #0d0b18;
@@ -32,7 +32,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      background: rgba(13, 11, 24, 0.95);
+      background: #0d0b18;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -158,7 +158,7 @@
 </head>
 <body>
   <header>
-    <h1>DualSub JP → MM</h1>
+    <h1>DualSub JP to MM</h1>
     <span class="badge">日本語 · မြန်မာ</span>
   </header>
 
@@ -168,7 +168,7 @@
         <label for="ytUrl">YouTube ဗီဒီယို လင့်ခ်ထည့်ပါ</label>
         <input id="ytUrl" type="text" placeholder="https://youtube.com..." />
         <div class="row">
-          <button id="loadYtBtn">Find video</button>
+          <button id="loadYtBtn" type="button">Find video</button>
           <label class="file-btn secondary">
             Local video
             <input id="videoFile" type="file" accept="video/*" />
@@ -192,10 +192,10 @@
       </div>
 
       <div class="row" style="margin-bottom:12px;">
-        <button id="toggleMmBtn" class="secondary small">Hide Myanmar</button>
-        <button id="autoPauseBtn" class="secondary small">Auto-pause: OFF</button>
-        <button id="translateAllBtn" class="small">Translate JP → MM</button>
-        <button id="speakJpBtn" class="secondary small">JP အသံဖတ်</button>
+        <button id="toggleMmBtn" class="secondary small" type="button">Hide Myanmar</button>
+        <button id="autoPauseBtn" class="secondary small" type="button">Auto-pause: OFF</button>
+        <button id="translateAllBtn" class="small" type="button">Translate JP to MM</button>
+        <button id="speakJpBtn" class="secondary small" type="button">JP အသံဖတ်</button>
       </div>
 
       <div id="subList" class="sub-list"></div>
@@ -205,7 +205,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 style="font-size:16px;">သိမ်းထားသော စာကြောင်းများ</h2>
-          <button id="clearSavedBtn" class="secondary small">အားလုံးဖျက်</button>
+          <button id="clearSavedBtn" class="secondary small" type="button">အားလုံးဖျက်</button>
         </div>
       </div>
       <div id="savedList"></div>
@@ -223,16 +223,16 @@
         <label for="manualInput">စာတန်းထိုး ကိုယ်တိုင်ထည့်ရန် (တစ်ကြောင်းလျှင် ဂျပန် | မြန်မာ)</label>
         <textarea id="manualInput" rows="4" placeholder="今日はいい天気ですね。| ဒီနေ့ ရာသီဥတု ကောင်းတယ်နော်။"></textarea>
         <div class="row">
-          <button id="applyManualBtn">စာတန်းထိုးသို့ ထည့်မည်</button>
+          <button id="applyManualBtn" type="button">စာတန်းထိုးသို့ ထည့်မည်</button>
         </div>
       </div>
     </section>
   </main>
 
   <nav>
-    <button data-tab="tab-videos" class="active">Videos</button>
-    <button data-tab="tab-review">Review</button>
-    <button data-tab="tab-profile">Profile</button>
+    <button type="button" data-tab="tab-videos" class="active">Videos</button>
+    <button type="button" data-tab="tab-review">Review</button>
+    <button type="button" data-tab="tab-profile">Profile</button>
   </nav>
 
   <script>
@@ -242,12 +242,19 @@
       { start: 9, end: 14, jp: "出かけるときは傘を忘れないでください。", mm: "အပြင်ထွက်တဲ့အခါ ထီးယူဖို့ မမေ့ပါနဲ့။" }
     ];
 
-    let subs = [...defaultSubs];
+    let subs = defaultSubs.slice();
     let currentIdx = 0;
     let hideMm = false;
     let autoPause = false;
     let lastPausedIdx = -1;
-    let saved = JSON.parse(localStorage.getItem("dualsub_jp_mm_saved") || "[]");
+    let saved = [];
+
+    try {
+      const raw = localStorage.getItem("dualsub_jp_mm_saved");
+      if (raw) saved = JSON.parse(raw);
+    } catch (err) {
+      saved = [];
+    }
 
     const localVideo = document.getElementById("localVideo");
     const ytFrame = document.getElementById("ytFrame");
@@ -257,29 +264,28 @@
     const statusMsg = document.getElementById("statusMsg");
     const dualBox = document.getElementById("dualBox");
 
-    function setStatus(msg) { statusMsg.textContent = msg; }
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+    }
 
     function fmtTime(sec) {
       const s = Math.max(0, Math.floor(sec));
-      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
     }
 
     function parseTimecode(tc) {
-      const parts = tc.trim().replace(",", ".").split(":").map(Number);
+      const clean = tc.trim().split(" ")[0].replace(",", ".");
+      const parts = clean.split(":").map(Number);
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
       if (parts.length === 2) return parts[0] * 60 + parts[1];
       return 0;
     }
 
     function parseSrtOrVtt(text) {
-      const blocks = text.replace(/\r/g, "").replace(/^WEBVTT.*\n+/i, "").trim().split(/\n\n+/);
+      const cleaned = text.replace(/\r/g, "").replace(/^WEBVTT[^\n]*\n+/i, "").trim();
+      if (!cleaned) return [];
+      const blocks = cleaned.split(/\n\n+/);
       const out = [];
-      for (const b of blocks) {
-        const lines = b.split("\n").map(x => x.trim()).filter(Boolean);
-        const tIdx = lines.findIndex(l => l.includes("-->"));
-        if (tIdx === -1) continue;
-        const [sStr, eStr] = lines[tIdx].split("-->");
-        const body = lines.slice(tIdx + 1);
-        if (!body.length) continue;
-        out.push({
-          start: parseTimecode(sStr),
+      for (let i = 0; i < blocks.length; i++) {
